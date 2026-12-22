@@ -18,3 +18,4 @@ MonoBehaviour:
   rareProbabilityOfEnemy: 0.3
   unlockSprite: {fileID: 0}
   lockedSprite: {fileID: 0}
+  unlockAutoBackgroundIDX: 1

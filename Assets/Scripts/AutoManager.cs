@@ -12,6 +12,7 @@ using UnityEngine.UI;
 public class UnlockAutoOnlineUprade
 {
     public int unlockedMaxID; // 현재까지 해금된 AutoOnlineUpradeSo의 최대 ID --> 이 값을 강제 적용
+    // --> autobackground 의 최대 해금 ID 와 같음으로 겸용으로 사용
     public int maxEnemyIndex; // 현재까지 나타날 수 있는 적의 최대 인덱스 --> EnemyManager에서 변경
 }
 [Serializable]

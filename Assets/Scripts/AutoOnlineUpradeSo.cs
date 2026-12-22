@@ -11,4 +11,5 @@ public class AutoOnlineUpradeSo : ScriptableObject
     [Header("Auto Online UI")]
     public Sprite unlockSprite;
     public Sprite lockedSprite;
+    public int unlockAutoBackgroundIDX; // 해금되는 배경 아이디
 }
