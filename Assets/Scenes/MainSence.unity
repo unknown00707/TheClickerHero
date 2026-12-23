@@ -40496,12 +40496,13 @@ MonoBehaviour:
   autoEnemyPrefab: {fileID: 4403369483108557115, guid: 255b45c0ebae1b045bfb8900a7950b3c, type: 3}
   autoEnemySpwanTrans: {fileID: 1122638452}
   autoPlayerStandTrans: {fileID: 721643667}
+  autoBackgroundManager: {fileID: 2003456442}
   autoBackgrounds:
   - {fileID: 527039636}
   - {fileID: 172664502}
   autoBackgroundMoveSpeed:
   - 0.5
-  - 0
+  - 0.2
 --- !u!1 &1520312055
 GameObject:
   m_ObjectHideFlags: 0
@@ -46072,6 +46073,10 @@ MonoBehaviour:
   autoBackgroundSos:
   - {fileID: 11400000, guid: d8d8a108c43df3b409189838e351cbc8, type: 2}
   - {fileID: 11400000, guid: de8268d47468dcd44a499759f16d4fd0, type: 2}
+  selectWindowObjs:
+  - {fileID: 694919580}
+  - {fileID: 2090985062}
+  - {fileID: 1017281315}
   spriteBTNPrefab: {fileID: 3578908613207290966, guid: 0d2675c436819cf4986c41d6e6bbeee1, type: 3}
 --- !u!1 &2011222182
 GameObject:

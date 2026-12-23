@@ -1,7 +1,6 @@
 using UnityEngine;
-using TMPro; // TextMeshPro를 사용하기 위해 필수
+using TMPro;
 
-// TextMeshProUGUI 컴포넌트가 없으면 유니티가 알아서 추가해주는 안전장치입니다.
 [RequireComponent(typeof(TextMeshProUGUI))] 
 public class LocalizedText : MonoBehaviour
 {
@@ -10,32 +9,36 @@ public class LocalizedText : MonoBehaviour
 
     private TextMeshProUGUI textMesh;
 
-    void Start()
-    {
-        textMesh = GetComponent<TextMeshProUGUI>();
-
-        // 1. 매니저의 방송국(OnLanguageChanged)에 '새로고침(Refresh)' 기능을 구독합니다.
-        LanguageManager.Instance.OnLanguageChanged += Refresh;
-        
-        // 2. 처음 켜졌을 때도 글자를 맞춰야 하니 한 번 실행해줍니다.
-        Refresh(); 
-    }
-
-    // 매니저에게 내 ID를 주고 글자를 받아와서 화면에 찍는 함수
-    public void Refresh()
+    void OnEnable()
     {
         if (LanguageManager.Instance != null)
         {
-            textMesh.text = LanguageManager.Instance.GetText(textID);
+            LanguageManager.Instance.OnLanguageChanged += Refresh;
         }
+        
+        // 오브젝트가 활성화될 때마다 최신 언어로 새로고침
+        Refresh();
     }
 
-    // 🌟 실전 필수: 이 오브젝트가 파괴될 때 방송국 구독을 취소해야 메모리 누수(에러)가 안 납니다!
-    void OnDestroy()
+    void OnDisable()
     {
         if (LanguageManager.Instance != null)
         {
             LanguageManager.Instance.OnLanguageChanged -= Refresh;
+        }
+    }
+
+    public void Refresh()
+    {
+        // 비활성화 상태에서 외부(ClickBTN 등)가 먼저 호출해도 안전하게 동작
+        if (textMesh == null)
+        {
+            textMesh = GetComponent<TextMeshProUGUI>();
+        }
+
+        if (LanguageManager.Instance != null && textMesh != null)
+        {
+            textMesh.text = LanguageManager.Instance.GetText(textID);
         }
     }
 }

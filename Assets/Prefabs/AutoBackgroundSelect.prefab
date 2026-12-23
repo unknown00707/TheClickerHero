@@ -133,3 +133,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0aa224e62569d147a61a5f3c0c12940, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoSpritePrefabSet
+  button: {fileID: 3776117726260682061}
+  img: {fileID: 2880445085106089550}

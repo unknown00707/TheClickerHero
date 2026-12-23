@@ -96,6 +96,7 @@ public class AutoManager : MonoBehaviour
     private Coroutine autobattleCoroutine = null;
     private bool isCanHardResetAutoBattleCoroutine = false; // 코루틴을 강제로 재시작할 수 있는지 여부
     [Header("Auto Background")]
+    public AutoBackgroundManager autoBackgroundManager;
     public AutoBackground[] autoBackgrounds; // 오토 배경 스크립트 배열
     [Tooltip("오토 배경 이동 속도 배열 - layer1 부터")]
     [Range(0.1f, 1f)]
@@ -311,6 +312,7 @@ public class AutoManager : MonoBehaviour
             SaveUnlockAutoOnlineUpgrade(); // 변경 사항 저장
             ApplyAutoOnlineUpgradeStat(); // 스탯 적용
             UpdateAutoOnlineUpgradeUI(currentSoID); // UI 업데이트
+            autoBackgroundManager.SetPrefabsSpriteUpdateData(currentSoID);
             Debug.Log($"AutoOnlineUprade ID {currentSoID} 해금 완료!");
         }
         else

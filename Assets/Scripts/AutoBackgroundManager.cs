@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public enum AutoBackgroundPos
@@ -20,8 +21,10 @@ public class AutoBackgroundManager : MonoBehaviour
 {
     public AutoManager autoManager;
     public List<AutoBackgroundSpriteSo> autoBackgroundSos;
+    public GameObject[] selectWindowObjs; // top - mid - bt 순
     public GameObject spriteBTNPrefab;
-    private AutoBackgroundSpriteData autoBackgroundSpriteData = new(); 
+    private readonly AutoBackgroundSpriteData autoBackgroundSpriteData = new();
+    private readonly Dictionary<(AutoBackgroundPos, int), AutoSpritePrefabSet> prefabsByPosEnum = new();
     private readonly string FILENAME = "AutoBackgroundSpriteData";
 
 
@@ -33,15 +36,17 @@ public class AutoBackgroundManager : MonoBehaviour
 
     private void InitSpritePrefabs()
     {
-        for (int posIndex = 0; posIndex < autoManager.autoBackgrounds.Length; posIndex++)
+        for (int posIndex = 0; posIndex < selectWindowObjs.Length; posIndex++)
         {
             AutoBackgroundPos currentPos = (AutoBackgroundPos)posIndex;
-            GameObject parentObj = autoManager.autoBackgrounds[posIndex].gameObject;
+            GameObject parentObj = selectWindowObjs[posIndex];
 
             for (int i = 0; i < autoBackgroundSos.Count; i++)
             {
                 GameObject prefab = Instantiate(spriteBTNPrefab, parentObj.transform);
                 AutoSpritePrefabSet prefabSet = prefab.GetComponent<AutoSpritePrefabSet>();
+
+                prefabsByPosEnum.Add((currentPos, i), prefabSet);
 
                 AutoBackgroundSpriteSo so = autoBackgroundSos[i];
                 bool isLock = so.id > autoBackgroundSpriteData.unlockedMaxID;
@@ -61,20 +66,30 @@ public class AutoBackgroundManager : MonoBehaviour
         AutoBackgroundSpriteSo targetSo = GetAutoBackgroundSoByID(id);
         bool isLock = targetSo.id > autoBackgroundSpriteData.unlockedMaxID;
 
-        // 잠금 상태면 클릭 무시 (잠긴 상태에서도 스프라이트를 바꿔야 한다면 이 if문 제거)
         if (isLock)
         {
             TestLogger.Log($"[{name}] ID {id}번 배경은 아직 잠겨 있습니다.");
             return;
         }
 
-        // Top, Mid, Bottom과 Lock 여부에 맞는 스프라이트 가져오기
+        // 스프라이트 가져오기
         Sprite selectedSprite = GetPosSpriteBySO(pos, targetSo, isLock);
 
-        // 클릭된 프리팹에 스프라이트 적용
-        clickedPrefabSet.ApplySprite(selectedSprite);
-
         autoManager.autoBackgrounds[(int)pos].SetNewSprite(selectedSprite);
+    }
+
+    public void SetPrefabsSpriteUpdateData(int id)
+    {
+        // 데이터 업데이트
+        autoBackgroundSpriteData.unlockedMaxID++;
+        SaveSpriteData();
+
+        // 프리팹 스프라이트 업데이트
+        for(int i = 0; i < selectWindowObjs.Count(); i++)
+        {
+            AutoBackgroundPos pos = (AutoBackgroundPos)i;
+            prefabsByPosEnum[(pos, id)].ApplySprite(GetPosSpriteBySO(pos, GetAutoBackgroundSoByID(id), false));  
+        }
     }
 
     private Sprite GetPosSpriteBySO(AutoBackgroundPos pos, AutoBackgroundSpriteSo so, bool isLock)
@@ -89,7 +104,7 @@ public class AutoBackgroundManager : MonoBehaviour
                 return isLock ? so.lockBtsp : so.btSp;
             default:
                 TestLogger.LogError($"GetPosSpriteBySO-{ColorPalette.Red}POS{ColorPalette.End} 오류");
-                return autoBackgroundSos[0].btSp;
+                return null;
         }
     }
 
@@ -102,7 +117,7 @@ public class AutoBackgroundManager : MonoBehaviour
                 return autoBackgroundSos[i];
             }
         }
-        TestLogger.LogWarning($"{ColorPalette.Red}오토배경 인덱스 오류{ColorPalette.End}");
+        TestLogger.LogWarning($"{ColorPalette.Red}오토배경SO 인덱스 오류{ColorPalette.End}");
         return autoBackgroundSos[0];
     }
 
