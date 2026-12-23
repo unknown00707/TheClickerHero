@@ -10,6 +10,7 @@ public class ClickBTN : MonoBehaviour
     public PlayerHealth playerHealth;
     public GoodsManager goodsManager;
     public DungeonManager dungeonManager;
+    public DungeonStageLoder dungeonStageLoder;
     public MainSenceUIManager mainSenceUIManager;
     public AutoManager autoManager;
 
@@ -135,6 +136,7 @@ public class ClickBTN : MonoBehaviour
     public void RetrunToMainSence()
     {
         playerHealth.ChangePlayerActiveState(true); // 플레이어 오브젝트 비활성화
+        dungeonStageLoder.CloseCurrentStage(); // 던전 Stage 끄기
         dungeonManager.DungeonUIInit(); // 던전 UI 초기화 - 혹시 모르는 보험
         mainSenceUIManager.OpenMainUI(true); // 메인 UI 열기
     }

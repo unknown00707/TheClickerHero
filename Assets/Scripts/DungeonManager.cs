@@ -27,6 +27,7 @@ public class DungeonDataFromCSV
     public int stageLevel; // 스테이지 레벨
     public int clearCoin; // 던전 클리어 시 획득 코인
     public int clearClick; // 던전 클리어 시 획득 클릭 수
+    public int type; // 0 : 오픈형 1 : 닫힌형 2 : stage이름와 같은 스테이지 로드
 }
 public class DungeonManager : MonoBehaviour
 {
@@ -35,6 +36,7 @@ public class DungeonManager : MonoBehaviour
     public PlayerStatsManager playerStatsManager;
     public GoodsManager goodsManager;
     public ClickBTN clickBTN;
+    public DungeonStageLoder dungeonStageLoder;
     [Header("던전 관련 설정")]
     public Transform playerTransform;
     private readonly Dictionary<int, Dictionary<int, DungeonDataFromCSV>> dungeonDataList = new(); // CSV에서 읽어온 던전 데이터 리스트
@@ -108,6 +110,9 @@ public class DungeonManager : MonoBehaviour
         {
             playerTransform.position = Vector3.zero; 
             enemyManager.SpawnEnemy(selectedDungeonData.stageLevel, selectedDungeonData.enemyCount); // 적 스폰
+
+            string stageID = mainID + "-" + subID;
+            dungeonStageLoder.OpenStageByIDTypeSetCamera(mainID, stageID ,selectedDungeonData.type);
 
             currentDungeonMainFloor = mainID; // 현재 던전의 메인 층 정보 업데이트
             currentDungeonSubFloor = subID; // 현재 던전의 서브 층 정보 업데이트
@@ -280,7 +285,8 @@ public class DungeonManager : MonoBehaviour
                 enemyCount = int.Parse(part[1]),
                 stageLevel = int.Parse(part[2]),
                 clearCoin = int.Parse(part[3]),
-                clearClick = int.Parse(part[4])
+                clearClick = int.Parse(part[4]),
+                type = int.Parse(part[5])
             };
             int mainStageID = int.Parse(part[0].Split('-')[0]);
             int subStageID = int.Parse(part[0].Split('-')[1]);

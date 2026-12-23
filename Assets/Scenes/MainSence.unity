@@ -1340,6 +1340,7 @@ Transform:
   - {fileID: 681704171}
   - {fileID: 145284796}
   - {fileID: 1316846439}
+  - {fileID: 1623270279}
   m_Father: {fileID: 1623630502}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &33587131
@@ -2654,6 +2655,7 @@ GameObject:
   m_Component:
   - component: {fileID: 157230178}
   - component: {fileID: 157230179}
+  - component: {fileID: 157230180}
   m_Layer: 0
   m_Name: DungeonManager
   m_TagString: Untagged
@@ -2692,6 +2694,7 @@ MonoBehaviour:
   playerStatsManager: {fileID: 1866507182}
   goodsManager: {fileID: 140919187}
   clickBTN: {fileID: 1616189651}
+  dungeonStageLoder: {fileID: 157230180}
   playerTransform: {fileID: 1610518119}
   clearUIObj: {fileID: 98540069}
   clearRewardTxt: {fileID: 822224357}
@@ -2700,6 +2703,22 @@ MonoBehaviour:
   clearRelicRewardTxt: {fileID: 941498450}
   gettenClickByEnemyTxt: {fileID: 1742607177}
   gettenCoinByEnemyTxt: {fileID: 1672224827}
+--- !u!114 &157230180
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 157230177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49591ebd6aaeeff4095271318528723c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonStageLoder
+  cameraManager: {fileID: 1623270280}
+  stagesByMain:
+  - gridStages:
+    - {fileID: 2142011214}
 --- !u!1 &167853314
 GameObject:
   m_ObjectHideFlags: 0
@@ -41692,6 +41711,7 @@ MonoBehaviour:
   playerHealth: {fileID: 40167127}
   goodsManager: {fileID: 140919187}
   dungeonManager: {fileID: 157230179}
+  dungeonStageLoder: {fileID: 0}
   mainSenceUIManager: {fileID: 145284797}
   autoManager: {fileID: 1511410121}
   tapObjects:
@@ -41853,6 +41873,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1619223501}
   m_CullTransparentMesh: 1
+--- !u!1 &1623270278
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1623270279}
+  - component: {fileID: 1623270280}
+  m_Layer: 0
+  m_Name: CameraManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1623270279
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1623270278}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 30632816}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1623270280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1623270278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e794097c33565b4d847974337e86184, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraManager
+  cinemachineCameras:
+  - {fileID: 1809983150}
+  - {fileID: 1702379437}
+  - {fileID: 1725911360}
 --- !u!1 &1623630501
 GameObject:
   m_ObjectHideFlags: 0
@@ -48033,7 +48101,7 @@ GameObject:
   - component: {fileID: 2142011216}
   - component: {fileID: 2142011215}
   m_Layer: 0
-  m_Name: Grid
+  m_Name: Open_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48315,11 +48383,11 @@ MonoBehaviour:
   isDead: 0
   enemyManager: {fileID: 598883086}
   dungeonManager: {fileID: 157230179}
-  autoManager: {fileID: 0}
+  autoManager: {fileID: 1511410121}
   enemyTransform: {fileID: 4272807104771113919}
   enemyRigidbody: {fileID: 8497953346032181901}
   playerTransform: {fileID: 1610518119}
-  playerHealth: {fileID: 0}
+  playerHealth: {fileID: 40167127}
   spriteRenderer: {fileID: 7142464961901502975}
   animator: {fileID: 4210919165332441498}
   groundCol2D: {fileID: 7267437000867995871}
