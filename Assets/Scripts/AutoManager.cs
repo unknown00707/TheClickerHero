@@ -615,7 +615,7 @@ public class AutoManager : MonoBehaviour
 
         foreach (var item in autoBackgrounds)
         {
-            item.gameObject.SetActive(isCureentSecne);
+            item.SetActivate(isCureentSecne);
         }
 
         foreach(var obj in _activeEnemies)

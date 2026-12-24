@@ -16028,6 +16028,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b1d01861ecbc564ca54c79c111eccff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoPlayer
+  spriteRenderer: {fileID: 1329112750}
   autoPlayerAnimator: {fileID: 1329112747}
   autoPlayerWeaponAnimator: {fileID: 901236979}
   autoPlayerWeaponEffectAnimator: {fileID: 889484080}
@@ -49825,9 +49826,6 @@ MonoBehaviour:
   autoOnlineUpgradeIMG: {fileID: 22223055}
   autoOnlineUpgradeTxt: {fileID: 1953097100}
   autoOnlineUpgradeLockBTN: {fileID: 1536656634}
-  autoPlayerAnimator: {fileID: 1329112747}
-  autoPlayerWeaponAnimator: {fileID: 901236979}
-  autoPlayerWeaponEffectAnimator: {fileID: 889484080}
   playerLeftAttackAnimeClipName: Attack_Hand_L
   autoPlayer: {fileID: 438473186}
   autoEnemyPrefab: {fileID: 4403369483108557115, guid: 255b45c0ebae1b045bfb8900a7950b3c, type: 3}

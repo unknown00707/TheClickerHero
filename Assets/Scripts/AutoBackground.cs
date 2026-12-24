@@ -42,7 +42,12 @@ public class AutoBackground : MonoBehaviour
         if(!isSecond)
             secondSelf.SetNewSprite(newSptire);
     }
-
+    public void SetActivate(bool isAct)
+    {
+        gameObject.SetActive(isAct);
+        if(!isSecond)
+            secondSelf.gameObject.SetActive(isAct);
+    }
     public void InitPos(Vector3 start, Vector3 end, float offsetx, bool isInit = false)
     {
         startPos = start;
