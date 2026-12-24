@@ -1,24 +1,28 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 [Serializable]
 public class GridStageList
 {
-    [Header("이름 규칙: [open] / [deopen] / [x-x]")]
-    [Tooltip("예: open_01, deopen_01, 3-5")]
-    public List<GameObject> gridStages;
+    [Header("이름 규칙: Boss -> [x-x]")]
+    [Tooltip("예: 3-5")]
+    public List<GridMapSetting> gridStages;
 }
 
 public class DungeonStageLoder : MonoBehaviour
 {
     public CameraManager cameraManager;
-    public List<GridStageList> stagesByMain; // open . . . / deopen . . . / 0-5 . . .
-    private const string OPENNAME = "open";
-    private const string DEOPENNAME = "deopen";
-    private readonly Dictionary<(int, int), List<GameObject>> stagesByMainToDict = new(); // main - type - objs
+    public List<GridStageList> stagesByMain; 
 
-    private GameObject cureentStageObj = null;
+    [SerializeField] private Image fadeImage; 
+    [SerializeField] private float fadeTime = 0.3f;
+
+    private readonly Dictionary<(int, MapType), List<GridMapSetting>> stagesByMainToDict = new(); // main - type - objs
+
+    private GridMapSetting cureentStageObj = null;
 
     void Awake()
     {
@@ -31,51 +35,40 @@ public class DungeonStageLoder : MonoBehaviour
 
         for (int i = 0; i < stagesByMain.Count; i++)
         {
-            foreach (GameObject obj in stagesByMain[i].gridStages)
+            foreach (GridMapSetting obj in stagesByMain[i].gridStages)
             {
-                int type;
+                var key = (i, obj.GetMapType());
 
-                // 반드시 먼저 검사 (대소문자 무시)
-                if (obj.name.Contains(DEOPENNAME, StringComparison.OrdinalIgnoreCase))
-                    type = 1;
-                else if (obj.name.Contains(OPENNAME, StringComparison.OrdinalIgnoreCase))
-                    type = 0;
-                else
-                    type = 2;
-
-                var key = (i, type);
-
-                if (!stagesByMainToDict.TryGetValue(key, out List<GameObject> list))
-                    stagesByMainToDict[key] = new List<GameObject> { obj };
+                if (!stagesByMainToDict.TryGetValue(key, out List<GridMapSetting> list))
+                    stagesByMainToDict[key] = new List<GridMapSetting> { obj };
                 else
                     list.Add(obj);
                 
 
-                obj.SetActive(false);
+                obj.gameObject.SetActive(false);
 
             }
         }
     }
 
-    public void OpenStageByIDTypeSetCamera(int mainStage, string id, int type)
+    private void OpenStageByIDTypeSetCamera(int mainStage, string id, MapType type)
     {
         CloseCurrentStage();
 
          if (!stagesByMainToDict.TryGetValue((mainStage, type), 
-                out List<GameObject> targetList) || targetList.Count == 0)
+                out List<GridMapSetting> targetList) || targetList.Count == 0)
         {
             TestLogger.LogWarning($"해당 스테이지 리스트가 없습니다: Main {mainStage}, Type {type}");
             return;
         }
 
-        if (type == 2)
+        if (type == MapType.Boss)
         {
-            foreach (GameObject obj in targetList)
+            foreach (GridMapSetting obj in targetList)
             {
                 if (obj.name == id)
                 {
                     cureentStageObj = obj;
-                    cameraManager.OpenCinemaCameraByInt(StageCamType.Boss);
                     break;
                 }
             }
@@ -83,10 +76,22 @@ public class DungeonStageLoder : MonoBehaviour
         else
         {
             cureentStageObj = targetList[UnityEngine.Random.Range(0, targetList.Count)];
-            cameraManager.OpenCinemaCameraByInt(StageCamType.Follow);
         }
 
-        cureentStageObj.SetActive(true);
+        if (cureentStageObj == null)
+        {
+            TestLogger.LogWarning($"스테이지를 찾을 수 없습니다: Main {mainStage}, ID {id}, Type {type}");
+            return;
+        }
+
+        // 콜라이더 넣는 순서 때문에 먼저 켜야함
+        cureentStageObj.gameObject.SetActive(true);
+        
+        if(type == MapType.Open)
+            cameraManager.OpenCinemaCameraByInt(StageCamType.Follow);
+        else
+            cameraManager.OpenCinemaCameraByInt(StageCamType.Static, MapType.Deopen, cureentStageObj.GetPolygonCollider2D());
+
 
     }
 
@@ -94,8 +99,56 @@ public class DungeonStageLoder : MonoBehaviour
     {
         if (cureentStageObj != null)
         {
-            cureentStageObj.SetActive(false);
+            cureentStageObj.gameObject.SetActive(false);
             cureentStageObj = null;
         }
+    }
+
+    public void ChangeStageWithFade(int mainStage, string id, MapType type)
+    {
+        // fadeImage가 아직 연결 안 됐으면 연출 없이 바로 기존 함수 실행! (에러 방지)
+        if (fadeImage == null)
+        {
+            OpenStageByIDTypeSetCamera(mainStage, id, type);
+            return;
+        }
+
+        // 연결되어 있다면 페이드 연출 중간에 맵 교체 실행
+        StartCoroutine(FadeRoutine(() => 
+        {
+            OpenStageByIDTypeSetCamera(mainStage, id, type);
+        }));
+    }
+
+    private IEnumerator FadeRoutine(Action onDarkAction)
+    {
+        fadeImage.gameObject.SetActive(true);
+
+        // 1. 어두워짐 (Fade Out)
+        yield return StartCoroutine(FadeAlpha(0f, 1f));
+
+        // 2. 화면이 가장 까만 순간에 실제 맵 교체 로직 실행!
+        onDarkAction?.Invoke();
+        yield return null; // 카메라/맵 갱신 1프레임 대기
+
+        // 3. 밝아짐 (Fade In)
+        yield return StartCoroutine(FadeAlpha(1f, 0f));
+
+        fadeImage.gameObject.SetActive(false);
+    }
+
+    private IEnumerator FadeAlpha(float start, float end)
+    {
+        float t = 0f;
+        Color c = fadeImage.color;
+        while (t < fadeTime)
+        {
+            t += Time.unscaledDeltaTime;
+            c.a = Mathf.Lerp(start, end, t / fadeTime);
+            fadeImage.color = c;
+            yield return null;
+        }
+        c.a = end;
+        fadeImage.color = c;
     }
 }
