@@ -83,6 +83,8 @@ public class AutoManager : MonoBehaviour
     private static readonly int AttackSpeedHash = Animator.StringToHash("attackSpeed");
     private static readonly int MoveSpeedHash = Animator.StringToHash("moveSpeed");
 
+    private bool isCureentSecne = true;
+
     [Header("Auto Battle Objects Manager")]
     public AutoPlayer autoPlayer;
     public GameObject autoEnemyPrefab;
@@ -524,6 +526,7 @@ public class AutoManager : MonoBehaviour
             animeSpeed = playerAttackAnimeCycle / autoOnlineRewardCycle;
         
         obj.SynchronizeBySo(enemyData, autoEnemyMoveSpeed, animeSpeed, enemyDieDurationTime); // 적 데이터 초기화
+        obj.ActiveAutoEnemySprite(isCureentSecne);
         _activeEnemies.Enqueue(obj); // 활성화된 적을 추적
 
         obj.enemyTransform.gameObject.name = $"Enemy_{enemyData.name}_{_activeEnemies.Count}"; // 이름 변경
@@ -604,13 +607,20 @@ public class AutoManager : MonoBehaviour
 // --------------------- 오토 배경 & 플레이어 비활성화 --------------- //
     public void AutoBackgroundUIOpen(bool isOpen)
     {
-        autoPlayer.autoPlayerAnimator.enabled = isOpen;
-        autoPlayer.autoPlayerWeaponAnimator.enabled = isOpen;
-        autoPlayer.autoPlayerWeaponEffectAnimator.enabled = isOpen;
+        isCureentSecne = isOpen;
+        autoPlayer.spriteRenderer.enabled = isCureentSecne;
+        autoPlayer.autoPlayerAnimator.enabled = isCureentSecne;
+        autoPlayer.autoPlayerWeaponAnimator.enabled = isCureentSecne;
+        autoPlayer.autoPlayerWeaponEffectAnimator.enabled = isCureentSecne;
 
         foreach (var item in autoBackgrounds)
         {
-            item.gameObject.SetActive(isOpen);
+            item.gameObject.SetActive(isCureentSecne);
+        }
+
+        foreach(var obj in _activeEnemies)
+        {
+            obj.ActiveAutoEnemySprite(isCureentSecne);
         }
     }
 }

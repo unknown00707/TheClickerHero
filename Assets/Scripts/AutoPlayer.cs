@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class AutoPlayer : MonoBehaviour
 {
+    public SpriteRenderer spriteRenderer;
     public Animator autoPlayerAnimator;
     public Animator autoPlayerWeaponAnimator;
     public Animator autoPlayerWeaponEffectAnimator;

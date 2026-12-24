@@ -56,6 +56,12 @@ public class EnemyAuto : MonoBehaviour
     {
         enemyTransform.Translate(moveSpeed * Time.deltaTime * Vector3.right);
     }
+
+    public void ActiveAutoEnemySprite(bool isOpen)
+    {
+        spriteRenderer.enabled = isOpen;
+    }
+
     public void StartAutoEnemyCoroutine()
     {
         myCoroutine = StartCoroutine(DieCoroutine(timeToDie));
