@@ -34,7 +34,7 @@ public class GoodsManager : MonoBehaviour
         GoodTXTUpdate();
     }
 
-    public void AddClickAndCoin(int click, int coin)
+    public void AddClickAndCoin(int click, int coin = 0)
     {
         int totalAddClick = click + coin * playerStatsManager.playerStats.coinMulitplier;
         goodsData.GoodsCount += totalAddClick;

@@ -18,6 +18,7 @@ public class PlayerHealth : Entity
     }
     public override void Die()
     {
+        TestLogger.Log($"{ColorPalette.Red}플레이어 죽음{ColorPalette.End}");
         isDead = true;
         playerBoxCollider.enabled = !isDead;
         activablePlayer.SetSkinAnimeOverride().enabled = !isDead;
@@ -29,7 +30,7 @@ public class PlayerHealth : Entity
     {
         yield return new WaitForSeconds(delay);
         ChangePlayerActiveState(isDead);
-        dungeonManager.SetRewardUI(!isDead);
+        dungeonManager.SetRewardUI(true);
     }
     public void PlayerHealthInit()
     {

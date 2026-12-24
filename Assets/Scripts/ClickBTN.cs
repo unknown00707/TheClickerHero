@@ -106,6 +106,7 @@ public class ClickBTN : MonoBehaviour
         if (currentDungeonID == dungeonDataSos[currentDungeonID].dungeonMainStageID) // 동일한게 정상이지만 확인 용
         {
             mainSenceUIManager.OpenMainUI(false); // 메인 UI 닫기
+            autoManager.AutoBackgroundUIOpen(false); // auto background UI 닫기
             playerHealth.PlayerHealthInit(); // 플레이어 체력 초기화
             playerHealth.ChangePlayerActiveState(playerHealth.isDead); // 플레이어 오브젝트 활성화
             dungeonManager.LoadDungeon(currentDungeonID);
@@ -138,6 +139,7 @@ public class ClickBTN : MonoBehaviour
         playerHealth.ChangePlayerActiveState(true); // 플레이어 오브젝트 비활성화
         dungeonStageLoder.CloseCurrentStage(); // 던전 Stage 끄기
         dungeonManager.DungeonUIInit(); // 던전 UI 초기화 - 혹시 모르는 보험
+        autoManager.AutoBackgroundUIOpen(true);
         mainSenceUIManager.OpenMainUI(true); // 메인 UI 열기
     }
 }

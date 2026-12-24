@@ -112,7 +112,7 @@ public class DungeonManager : MonoBehaviour
             enemyManager.SpawnEnemy(selectedDungeonData.stageLevel, selectedDungeonData.enemyCount); // 적 스폰
 
             string stageID = mainID + "-" + subID;
-            dungeonStageLoder.OpenStageByIDTypeSetCamera(mainID, stageID ,selectedDungeonData.type);
+            dungeonStageLoder.ChangeStageWithFade(mainID, stageID , (MapType)selectedDungeonData.type);
 
             currentDungeonMainFloor = mainID; // 현재 던전의 메인 층 정보 업데이트
             currentDungeonSubFloor = subID; // 현재 던전의 서브 층 정보 업데이트

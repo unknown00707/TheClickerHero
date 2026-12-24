@@ -71,9 +71,6 @@ public class AutoManager : MonoBehaviour
     private readonly string SAVE_UNLOCK_AUTO_ONLINE_UPGRADE_FILE_NAME = "UnlockAutoOnlineUprade.json"; // 저장 파일 이름
 
     [Header("Auto Battle Animation")]
-    public Animator autoPlayerAnimator;
-    public Animator autoPlayerWeaponAnimator;
-    public Animator autoPlayerWeaponEffectAnimator;
     public string playerLeftAttackAnimeClipName = "Attack_Hand_L";
 
     private float playerAttackAnimeCycle = 0f;
@@ -215,7 +212,7 @@ public class AutoManager : MonoBehaviour
     }
     public void GetOfflineReward()
     {
-        playerStatsManager.playerStats.click.Upgrade(false, totalClickReward);
+        goodsManager.AddClickAndCoin(totalClickReward);
         offlineRewardObj.SetActive(false);
         Debug.Log($"오프라인 보상 지급 완료! 총 클릭 수: {totalClickReward}");
     }
@@ -253,11 +250,11 @@ public class AutoManager : MonoBehaviour
         if(isCoin)
         {
             gettenCoin += amoutCoin;
-            goodsManager.AddClickAndCoin(amoutClick, amoutCoin);
+            goodsManager.AddClickAndCoin(gettenClick, gettenCoin);
             // 코인 획득 애니메이션
             return;
         }
-        goodsManager.AddClickAndCoin(amoutClick, 0); // 코인 제외
+        goodsManager.AddClickAndCoin(gettenClick); // 코인 제외
         // 클릭 획득 애니메이션
     }
     private IEnumerator UpdateAutoBattleRoutine()
@@ -341,21 +338,21 @@ public class AutoManager : MonoBehaviour
 
         rareProbabilityOfEnemy = autoOnlineUpradeSo[unlockAutoOnlineUprade.unlockedMaxID].rareProbabilityOfEnemy;
     
-        autoPlayerAnimator.SetFloat(XHash, -1); // 왼쪽
-        autoPlayerAnimator.SetFloat(YHash, 0); // 기본
-        autoPlayerAnimator.SetInteger(MoveSpeedHash, 1);
-        autoPlayerAnimator.speed = 1f;
-        autoPlayerWeaponAnimator.SetFloat(AttackSpeedHash, 1f);
-        autoPlayerWeaponEffectAnimator.SetFloat(AttackSpeedHash, 1f);
+        autoPlayer.autoPlayerAnimator.SetFloat(XHash, -1); // 왼쪽
+        autoPlayer.autoPlayerAnimator.SetFloat(YHash, 0); // 기본
+        autoPlayer.autoPlayerAnimator.SetInteger(MoveSpeedHash, 1);
+        autoPlayer.autoPlayerAnimator.speed = 1f;
+        autoPlayer.autoPlayerWeaponAnimator.SetFloat(AttackSpeedHash, 1f);
+        autoPlayer.autoPlayerWeaponEffectAnimator.SetFloat(AttackSpeedHash, 1f);
     }
     //-------------------- 오토 배틀 스탯 계산 --------------------------------//
     public void SetPlayerAttackAnimeCycle() // 공격 애니메이션 길이 계산
     {
-        if (autoPlayerAnimator == null || autoPlayerAnimator.runtimeAnimatorController == null) 
+        if (autoPlayer.autoPlayerAnimator == null || autoPlayer.autoPlayerAnimator.runtimeAnimatorController == null) 
             playerAttackAnimeCycle = 0f;
 
         // 1. 런타임 컨트롤러에서 이름이 일치하는 원본 애니메이션 클립을 찾습니다.
-        AnimationClip[] clips = autoPlayerAnimator.runtimeAnimatorController.animationClips;
+        AnimationClip[] clips = autoPlayer.autoPlayerAnimator.runtimeAnimatorController.animationClips;
         float originLength = 0f;
 
         foreach (AnimationClip clip in clips)
@@ -370,7 +367,7 @@ public class AutoManager : MonoBehaviour
         if (originLength == 0f) playerAttackAnimeCycle = 0f;
 
         // 2. 원본 길이를 현재 전체 속도(배속)로 나누어 실제 걸릴 시간을 미리 구합니다.
-        float currentSpeed = autoPlayerAnimator.speed;
+        float currentSpeed = autoPlayer.autoPlayerAnimator.speed;
         
         // 혹시 모를 0 나누기 방지 예외 처리
         if (currentSpeed <= 0) currentSpeed = 1f; 
@@ -400,14 +397,14 @@ public class AutoManager : MonoBehaviour
     public void SetSameWeaponAnimeOverride() // weapon Manager 에 직접 연결
     {
         WeaponDataSo currentWeapon = weaponManager.GetCurrentWeaponData();
-        autoPlayerWeaponAnimator.runtimeAnimatorController = currentWeapon.weaponOverrideController;
-        autoPlayerWeaponEffectAnimator.runtimeAnimatorController = currentWeapon.weaponEffectOverrideController;
+        autoPlayer.autoPlayerWeaponAnimator.runtimeAnimatorController = currentWeapon.weaponOverrideController;
+        autoPlayer.autoPlayerWeaponEffectAnimator.runtimeAnimatorController = currentWeapon.weaponEffectOverrideController;
     
         TotalResetAutoBattleStats(nameof(SetSameWeaponAnimeOverride));
     }
     public void ApplyAutoPlayerAnimatorOverride() // playerSkin Manager 에 직접 연결
     {
-        autoPlayerAnimator.runtimeAnimatorController = playerSkinManager.GetAnimatorOverrideCurrentEquipped();
+        autoPlayer.autoPlayerAnimator.runtimeAnimatorController = playerSkinManager.GetAnimatorOverrideCurrentEquipped();
         
         TotalResetAutoBattleStats(nameof(ApplyAutoPlayerAnimatorOverride));
     }
@@ -427,9 +424,9 @@ public class AutoManager : MonoBehaviour
             return;
 
         float speedMultiplier = playerAttackAnimeCycle / autoOnlineRewardCycle;
-        autoPlayerAnimator.speed =  speedMultiplier;
-        autoPlayerWeaponAnimator.SetFloat(AttackSpeedHash, speedMultiplier);
-        autoPlayerWeaponEffectAnimator.SetFloat(AttackSpeedHash, speedMultiplier);
+        autoPlayer.autoPlayerAnimator.speed =  speedMultiplier;
+        autoPlayer.autoPlayerWeaponAnimator.SetFloat(AttackSpeedHash, speedMultiplier);
+        autoPlayer.autoPlayerWeaponEffectAnimator.SetFloat(AttackSpeedHash, speedMultiplier);
 
     }
     private void TotalResetAutoBattleStats(string where = "Unknown")
@@ -603,5 +600,17 @@ public class AutoManager : MonoBehaviour
             autoBackgrounds[i].InitPos(start, end, offsetx, init);
         }
 
+    }
+// --------------------- 오토 배경 & 플레이어 비활성화 --------------- //
+    public void AutoBackgroundUIOpen(bool isOpen)
+    {
+        autoPlayer.autoPlayerAnimator.enabled = isOpen;
+        autoPlayer.autoPlayerWeaponAnimator.enabled = isOpen;
+        autoPlayer.autoPlayerWeaponEffectAnimator.enabled = isOpen;
+
+        foreach (var item in autoBackgrounds)
+        {
+            item.gameObject.SetActive(isOpen);
+        }
     }
 }
