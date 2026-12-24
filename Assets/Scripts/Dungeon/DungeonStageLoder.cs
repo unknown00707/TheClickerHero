@@ -104,18 +104,19 @@ public class DungeonStageLoder : MonoBehaviour
         }
     }
 
-    public void ChangeStageWithFade(int mainStage, string id, MapType type)
+    public void ChangeStageWithFade(int mainStage, string id, MapType type, Action onBeforeMapOpen = null)
     {
-        // fadeImage가 아직 연결 안 됐으면 연출 없이 바로 기존 함수 실행! (에러 방지)
         if (fadeImage == null)
         {
+            onBeforeMapOpen?.Invoke();
             OpenStageByIDTypeSetCamera(mainStage, id, type);
             return;
         }
 
-        // 연결되어 있다면 페이드 연출 중간에 맵 교체 실행
-        StartCoroutine(FadeRoutine(() => 
+        StartCoroutine(FadeRoutine(() =>
         {
+            onBeforeMapOpen?.Invoke();
+
             OpenStageByIDTypeSetCamera(mainStage, id, type);
         }));
     }

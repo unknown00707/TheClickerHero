@@ -16671,6 +16671,54 @@ RectTransform:
   m_AnchoredPosition: {x: -25, y: 13.5}
   m_SizeDelta: {x: 750, y: 483}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &488131249
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 488131250}
+  - component: {fileID: 488131251}
+  m_Layer: 0
+  m_Name: RelicManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &488131250
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488131249}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1529591759}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &488131251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488131249}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab4f0c6ddc863b944af5bb1cb9292254, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RelicManager
+  playerStatsManager: {fileID: 1866507182}
+  enemyManager: {fileID: 598883086}
+  allRelics:
+  - {fileID: 11400000, guid: 576f461a171b154418fcf2042e545fce, type: 2}
 --- !u!1 &493237605
 GameObject:
   m_ObjectHideFlags: 0
@@ -17683,6 +17731,11 @@ MonoBehaviour:
   enemyDataList:
   - {fileID: 11400000, guid: 1a076630a1d71db48a6e00c75af57c03, type: 2}
   - {fileID: 11400000, guid: 36125c82b88696d4ea4d5d92893b18fb, type: 2}
+  - {fileID: 11400000, guid: b4eff7fbc32c47248b30865afa32077e, type: 2}
+  mainStageGrowthRate: 2.5
+  commonEnemyMultiplier: 1
+  bossEnemyMultiplier: 1
+  enemyRewardMultiplier: 1
   leftEnemyText: {fileID: 1766782039}
   autoManager: {fileID: 1511410121}
 --- !u!1 &610860032
@@ -50082,6 +50135,7 @@ Transform:
   m_Children:
   - {fileID: 140919186}
   - {fileID: 418948930}
+  - {fileID: 488131250}
   m_Father: {fileID: 1623630502}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1529923584
@@ -57698,7 +57752,6 @@ MonoBehaviour:
   isDead: 0
   enemyManager: {fileID: 598883086}
   dungeonManager: {fileID: 157230179}
-  autoManager: {fileID: 1511410121}
   enemyTransform: {fileID: 4272807104771113919}
   enemyRigidbody: {fileID: 8497953346032181901}
   playerTransform: {fileID: 1610518119}
@@ -57706,14 +57759,20 @@ MonoBehaviour:
   spriteRenderer: {fileID: 7142464961901502975}
   animator: {fileID: 4210919165332441498}
   groundCol2D: {fileID: 7267437000867995871}
-  auraSpwanTransform: {fileID: 4534676704627161536}
   hitboxCollider: {fileID: 0}
-  enemyData: {fileID: 11400000, guid: 36125c82b88696d4ea4d5d92893b18fb, type: 2}
+  runtimeStats:
+    maxHp: 0
+    attackPower: 0
+    moveSpeed: 0
+    coinDrop: 0
+    clickDrop: 0
   isAttacking: 0
   playerLayer:
     serializedVersion: 2
     m_Bits: 128
   deadTime: 3
+  auraSpwanTransform: {fileID: 4534676704627161536}
+  enemyData: {fileID: 11400000, guid: 36125c82b88696d4ea4d5d92893b18fb, type: 2}
 --- !u!1 &5788596331224472270
 GameObject:
   m_ObjectHideFlags: 0

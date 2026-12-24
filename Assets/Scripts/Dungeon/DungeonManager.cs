@@ -100,22 +100,24 @@ public class DungeonManager : MonoBehaviour
     }
     private void LoadDungeonLogic(int mainID, int subID)
     {
-        // 던전 클리어 보상 - 처음 빼고
         if (subID != START_SUB_FLOOR)
             AddDungeonClearAward();
-           
+
         DungeonDataFromCSV selectedDungeonData = dungeonDataList[mainID][subID];
-        
+
         if (selectedDungeonData != null)
         {
-            playerTransform.position = Vector3.zero; 
-            enemyManager.SpawnEnemy(selectedDungeonData.stageLevel, selectedDungeonData.enemyCount); // 적 스폰
-
             string stageID = mainID + "-" + subID;
-            dungeonStageLoder.ChangeStageWithFade(mainID, stageID , (MapType)selectedDungeonData.type);
 
-            currentDungeonMainFloor = mainID; // 현재 던전의 메인 층 정보 업데이트
-            currentDungeonSubFloor = subID; // 현재 던전의 서브 층 정보 업데이트
+            // 화면이 완전히 어두워진(Fade Out 완료) 순간에만 실행되도록 람다식으로 전달!
+            dungeonStageLoder.ChangeStageWithFade(mainID, stageID, (MapType)selectedDungeonData.type, () =>
+            {
+                playerTransform.position = Vector3.zero;
+                enemyManager.SpawnEnemy(selectedDungeonData.stageLevel, selectedDungeonData.enemyCount, mainID);
+            });
+
+            currentDungeonMainFloor = mainID;
+            currentDungeonSubFloor = subID;
         }
         else
         {
@@ -233,9 +235,7 @@ public class DungeonManager : MonoBehaviour
     }
     public bool RollRareResourceDrop()
     {
-        float finalChance = 
-                playerStatsManager.playerStats.RareGoodsProbability 
-                * playerStatsManager.playerStats.ToTalbenefit;
+        float finalChance = playerStatsManager.playerStats.RareGoodsProbability;
 
         float randomRoll = UnityEngine.Random.value;
 
@@ -328,7 +328,7 @@ public class DungeonManager : MonoBehaviour
         // 세이브 파일에 기록된 개수가 현재 게임 던전 수보다 적다면? -- 업데이트에 따른 차이 발생 보정
         if(dungeonDataToJson.isCleared.Count < clickBTN.dungeonDataSos.Length)
         {
-            while (dungeonDataToJson.isCleared.Count >= clickBTN.dungeonDataSos.Length)
+            while (dungeonDataToJson.isCleared.Count < clickBTN.dungeonDataSos.Length)
             {
                 dungeonDataToJson.isCleared.Add(false); // 부족한 칸만큼 false를 뒤에 붙여줌
             }

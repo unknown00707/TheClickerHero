@@ -20,6 +20,6 @@ public class AutoSpritePrefabSet : MonoBehaviour
         img.sprite = sprite;
 
         string spriteName = sprite != null ? sprite.name : "None(null)";
-        Debug.Log($"{gameObject.name}에 {spriteName} 적용 완료!");
+        TestLogger.Log($"{gameObject.name}에 {spriteName} 적용 완료!");
     }
 }
