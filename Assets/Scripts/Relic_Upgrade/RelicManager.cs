@@ -18,6 +18,9 @@ public class RelicManager : MonoBehaviour
     public PlayerStatsManager playerStatsManager;
     public EnemyManager enemyManager;
 
+    [Header("Middle Boss Drop Multiplier")]
+    [SerializeField] private float bonusDropMultiplier;
+
     [Header("All Relic Database")]
     [Tooltip("게임에 존재하는 모든 RelicDataSo 에셋을 이곳에 등록하세요.")]
     public List<RelicDataSo> allRelics = new();
@@ -84,10 +87,12 @@ public class RelicManager : MonoBehaviour
     }
 
     // 3. 잡몹 / 중간 보스 사망 시 확률적 랜덤 유물 드롭 시도
-    public bool TryDropRandomRelic(float bonusDropMultiplier = 1f)
+    public bool TryDropRandomRelic(bool isBoss)
     {
         // 플레이어의 희귀 드롭 확률 가져오기 (예: 0.01 = 1%)
-        float dropChance = playerStatsManager.playerStats.RareGoodsProbability * bonusDropMultiplier;
+        
+        float dropChance = isBoss ? playerStatsManager.playerStats.RareGoodsProbability * bonusDropMultiplier 
+        : playerStatsManager.playerStats.RareGoodsProbability;
         
         if (UnityEngine.Random.value > dropChance)
             return false; // 확률 꽝

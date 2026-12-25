@@ -127,7 +127,7 @@ public class EnemyComme : EnemyBase
         dungeonManager.AddEnemyDieCount();
 
         if (RelicManager.Instance != null)
-            RelicManager.Instance.TryDropRandomRelic();
+            RelicManager.Instance.TryDropRandomRelic(enemyData.enemyGrade != EnemyGrade.Common);
 
         enemyManager.OnEnemyDead(this, isDead);
         Invoke(nameof(DisableSelf), deadTime);

@@ -7,7 +7,7 @@ public abstract class BossSkillBase : MonoBehaviour
     public string skillName = "보스 스킬";
     public float cooldown = 5f;
     public float skillRange = 6f;
-    [Range(1, 2)] public int minPhase = 1; // 1이면 1페이즈부터 사용, 2면 2페이즈 광폭화 때만 해금!
+    [Range(1, 3)] public int minPhase = 1; // 1이면 1페이즈부터 사용, 2면 2페이즈 광폭화 때만 해금!
 
     protected float lastUsedTime = -999f;
 

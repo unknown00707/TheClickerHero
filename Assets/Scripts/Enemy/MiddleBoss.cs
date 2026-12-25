@@ -23,7 +23,7 @@ public class MiddleBoss : EnemyBase
 
     protected virtual void PlayBossIntro()
     {
-        Debug.Log($"[보스 등장] {bossData?.enemyName}");
+        TestLogger.Log($"{ColorPalette.Epic}[보스 등장]{ColorPalette.End} {bossData.enemyName}");
     }
 
     public override void SynchronizeBySo(EnemyDataSo data)
@@ -119,7 +119,7 @@ public class MiddleBoss : EnemyBase
         dungeonManager.AddCoinAndClickByEnemy(runtimeStats.coinDrop, true);
         dungeonManager.AddEnemyDieCount();
         if (RelicManager.Instance != null)
-            RelicManager.Instance.TryDropRandomRelic(3.0f);
+            RelicManager.Instance.TryDropRandomRelic(bossData.enemyGrade != EnemyGrade.Common);
 
         enemyManager.OnEnemyDead(this, true);
     }
