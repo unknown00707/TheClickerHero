@@ -69,4 +69,37 @@ public class AutoBackground : MonoBehaviour
         if(!isSecond)
             secondSelf.SetReady(ready);
     }
+
+    public void SetNewSpriteSmooth(Sprite newSprite, float fadeDuration = 0.25f)
+    {
+        StopAllCoroutines();
+        StartCoroutine(CrossFadeRoutine(newSprite, fadeDuration));
+        if (!isSecond && secondSelf != null)
+            secondSelf.SetNewSpriteSmooth(newSprite, fadeDuration);
+    }
+
+    private System.Collections.IEnumerator CrossFadeRoutine(Sprite newSprite, float duration)
+    {
+        float half = duration * 0.5f;
+        Color c = spriteRenderer.color;
+
+        for (float t = 0; t < half; t += Time.unscaledDeltaTime)
+        {
+            c.a = Mathf.Lerp(1f, 0.2f, t / half);
+            spriteRenderer.color = c;
+            yield return null;
+        }
+
+        spriteRenderer.sprite = newSprite;
+
+        for (float t = 0; t < half; t += Time.unscaledDeltaTime)
+        {
+            c.a = Mathf.Lerp(0.2f, 1f, t / half);
+            spriteRenderer.color = c;
+            yield return null;
+        }
+
+        c.a = 1f;
+        spriteRenderer.color = c;
+    }
 }

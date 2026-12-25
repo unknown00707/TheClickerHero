@@ -75,7 +75,7 @@ public class AutoBackgroundManager : MonoBehaviour
         // 스프라이트 가져오기
         Sprite selectedSprite = GetPosSpriteBySO(pos, targetSo, isLock);
 
-        autoManager.autoBackgrounds[(int)pos].SetNewSprite(selectedSprite);
+        autoManager.autoBackgrounds[(int)pos].SetNewSpriteSmooth(selectedSprite);
     }
 
     public void SetPrefabsSpriteUpdateData(int id)

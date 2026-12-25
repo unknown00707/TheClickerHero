@@ -15,9 +15,9 @@ public class GridStageList
 public class DungeonStageLoder : MonoBehaviour
 {
     public CameraManager cameraManager;
+    public ScreenEffectManager screenEffectManager;
     public List<GridStageList> stagesByMain; 
 
-    [SerializeField] private Image fadeImage; 
     [SerializeField] private float fadeTime = 0.3f;
 
     private readonly Dictionary<(int, MapType), List<GridMapSetting>> stagesByMainToDict = new(); // main - type - objs
@@ -106,50 +106,18 @@ public class DungeonStageLoder : MonoBehaviour
 
     public void ChangeStageWithFade(int mainStage, string id, MapType type, Action onBeforeMapOpen = null)
     {
-        if (fadeImage == null)
+        if (screenEffectManager != null)
+        {
+            screenEffectManager.PlayTransitionFade(() =>
+            {
+                onBeforeMapOpen?.Invoke();
+                OpenStageByIDTypeSetCamera(mainStage, id, type);
+            }, fadeTime);
+        }
+        else
         {
             onBeforeMapOpen?.Invoke();
             OpenStageByIDTypeSetCamera(mainStage, id, type);
-            return;
         }
-
-        StartCoroutine(FadeRoutine(() =>
-        {
-            onBeforeMapOpen?.Invoke();
-
-            OpenStageByIDTypeSetCamera(mainStage, id, type);
-        }));
-    }
-
-    private IEnumerator FadeRoutine(Action onDarkAction)
-    {
-        fadeImage.gameObject.SetActive(true);
-
-        // 1. 어두워짐 (Fade Out)
-        yield return StartCoroutine(FadeAlpha(0f, 1f));
-
-        // 2. 화면이 가장 까만 순간에 실제 맵 교체 로직 실행!
-        onDarkAction?.Invoke();
-        yield return null; // 카메라/맵 갱신 1프레임 대기
-
-        // 3. 밝아짐 (Fade In)
-        yield return StartCoroutine(FadeAlpha(1f, 0f));
-
-        fadeImage.gameObject.SetActive(false);
-    }
-
-    private IEnumerator FadeAlpha(float start, float end)
-    {
-        float t = 0f;
-        Color c = fadeImage.color;
-        while (t < fadeTime)
-        {
-            t += Time.unscaledDeltaTime;
-            c.a = Mathf.Lerp(start, end, t / fadeTime);
-            fadeImage.color = c;
-            yield return null;
-        }
-        c.a = end;
-        fadeImage.color = c;
     }
 }

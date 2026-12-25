@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TMPro;
-using UnityEditor.EditorTools;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -55,8 +54,6 @@ public class AutoManager : MonoBehaviour
 
     [Header("Online Reward")]
     public float rewardFunctionMultiplier = 2.0f;
-    private int gettenCoin = 0; // 누적
-    private int gettenClick = 0; // 누적
 
     [Header("Auto Battle Data")]
     public AutoOnlineUpradeSo[] autoOnlineUpradeSo;
@@ -93,7 +90,6 @@ public class AutoManager : MonoBehaviour
     public Transform autoPlayerStandTrans; // 오토 플레이어의 서 있는 위치
     private readonly Queue<EnemyAuto> _pool = new(); // 적 인스턴스 풀링을 위한 Object Pool
     private readonly Queue<EnemyAuto> _activeEnemies = new(); // 현재 활성화된 적들을 추적하기 위한 큐
-    private Coroutine autobattleCoroutine = null;
     private bool isCanHardResetAutoBattleCoroutine = false; // 코루틴을 강제로 재시작할 수 있는지 여부
     [Header("Auto Background")]
     public AutoBackgroundManager autoBackgroundManager;
@@ -105,23 +101,22 @@ public class AutoManager : MonoBehaviour
     private float cachedWorldOffsetY;
     void Awake()
     {
-        // 게임 시작 시간 기록
         loginTime = DateTime.Now;
         todayDate = loginTime.ToString("yyyy-MM-dd");
-        LoadTimeLog(); // 게임 시작 시 시간 로그 로드
-        Debug.Log("게임 시작 시간: " + todayDate + " : " + loginTime);
-        offlineRewardObj.SetActive(false); // 혹시 모르니.
-        OfflineReward(); // 오프라인 보상 지급
+        LoadTimeLog();
+        offlineRewardObj.SetActive(false);
 
-        // Online
-        LoadUnlockAutoOnlineUpgrade(); // 게임 시작 시 해금된 업그레이드 로드
-        UpdateAutoOnlineUpgradeUI(unlockAutoOnlineUprade.unlockedMaxID); // UI 업데이트
+        // 1. 업그레이드 데이터 및 보상 주기를 먼저 계산
+        LoadUnlockAutoOnlineUpgrade();
+        UpdateAutoOnlineUpgradeUI(unlockAutoOnlineUprade.unlockedMaxID);
+        AutoAnimationInit();
 
-        // Pooling
-        PoolInit(); // 적 인스턴스 풀링 초기화
+        // 2. 계산된 주기와 해금된 적 평균 드롭량으로 오프라인 보상 산출
+        OfflineReward();
 
-        // Auto Background
-        // 1. 씬 시작 시(가장 넓은 기본 뷰 상태일 때) 화면 경계와 216px 비율을 한 번만 저장
+        // 3. 풀링 및 배경 위치 캐싱
+        PoolInit();
+
         float camDist = Mathf.Abs(Camera.main.transform.position.z);
         cachedBottomLeft = Camera.main.ScreenToWorldPoint(new Vector3(0, 0, camDist));
         Vector3 topRight = Camera.main.ScreenToWorldPoint(new Vector3(Screen.width, Screen.height, camDist));
@@ -132,13 +127,16 @@ public class AutoManager : MonoBehaviour
 
     void Start()
     {
-        // Online Animation
         SetSameWeaponAnimeOverride();
         ApplyAutoPlayerAnimatorOverride();
-        AutoAnimationInit(); // 오토 플레이어 애니메이션 초기화 및 autoOnlineRewardCycle 초기화
-        
+        AutoAnimationInit();
+
         isCanHardResetAutoBattleCoroutine = true;
-        TotalResetAutoBattleStats(nameof(Start)); // 오토 배틀 스탯 계산 및 적용
+        TotalResetAutoBattleStats(nameof(Start));
+
+        // ★ 최초 시작 시에만 배경 위치 초기화 및 자동 사냥 코루틴 1회 시작!
+        SetBackgroundPosInit(true);
+        StartCoroutine(UpdateAutoBattleRoutine());
     }
     void Update()
     {
@@ -200,20 +198,18 @@ public class AutoManager : MonoBehaviour
     void OfflineReward()
     {
         float offlineSeconds = CalculateOfflineTime();
-        if (offlineSeconds <= 1f) return; // 1초 이하면 팝업 띄우지 않음
+        if (offlineSeconds <= 1f) return;
 
-        float baseRewardPerSecond = 1f;
-        float offlineHours = offlineSeconds / 3600f;
+        float avgEnemyClick = enemyManager != null
+            ? enemyManager.GetAverageCommonEnemyClickDrop(unlockAutoOnlineUprade.maxEnemyIndex)
+            : 1f;
+        float safeCycle = Mathf.Max(autoOnlineRewardCycle, 1f);
+        float onlineClicksPerSec = avgEnemyClick / safeCycle;
 
-        float defaultReward = offlineSeconds * baseRewardPerSecond;
-        float effortRewardPerHour = 100f;
+        // 온라인 기대 수익의 50% 효율 + 기본 초당 1클릭 보장
+        float defaultReward = offlineSeconds * (1f + onlineClicksPerSec * 0.5f);
 
-        // ★ 0 곱셈 방지: (1.0f + ToTalbenefit) 적용!
-        float playerBonusReward = offlineHours
-                                * effortRewardPerHour
-                                * (1.0f + playerStatsManager.playerStats.ToTalbenefit);
-
-        totalClickReward = (int)(defaultReward + playerBonusReward);
+        totalClickReward = Mathf.RoundToInt(defaultReward * (1.0f + playerStatsManager.playerStats.ToTalbenefit));
 
         offlineRewardTitle.text = $"{ColorPalette.Rare}{LanguageManager.Instance.GetText("AUTO_OFFLINE_TITLE")}{ColorPalette.End}";
         string coloredValue = $"{ColorPalette.Yellow}{totalClickReward}{ColorPalette.End}";
@@ -221,6 +217,7 @@ public class AutoManager : MonoBehaviour
         offlineRewardContent.text = rawText.ReplaceTags("GettenClick", coloredValue);
         offlineRewardObj.SetActive(true);
     }
+
     public void GetOfflineReward()
     {
         goodsManager.AddClickAndCoin(totalClickReward);
@@ -255,27 +252,44 @@ public class AutoManager : MonoBehaviour
     // --------------------- 플레이어와 몬스터의 자동 사냥 ----------------------//
     public void OnKillEnemyByAutoPlayer(int amoutClick, int amoutCoin, bool isCoin)
     {
-        gettenClick += amoutClick;
         if(isCoin)
         {
-            gettenCoin += amoutCoin;
-            goodsManager.AddClickAndCoin(gettenClick, gettenCoin);
+            goodsManager.AddClickAndCoin(amoutClick, amoutCoin);
             // 코인 획득 애니메이션
             return;
         }
-        goodsManager.AddClickAndCoin(gettenClick); // 코인 제외
+        goodsManager.AddClickAndCoin(amoutClick); // 코인 제외
         // 클릭 획득 애니메이션
     }
+    // 선 추첨(비주얼 동기화) + 후 확정 보상 루프
     private IEnumerator UpdateAutoBattleRoutine()
     {
-        Debug.Log($"{ColorPalette.Cyan}[AutoManager]{ColorPalette.End} UpdateAutoBattleRoutine started with reward cycle: {autoOnlineRewardCycle}, enemy move speed: {autoEnemyMoveSpeed}, enemy die duration: {enemyDieDurationTime}");
         while (true)
         {
-            EnemyAuto enemy = GetEnemy(enemyManager.GetEnemyDataSoByIndex(unlockAutoOnlineUprade.maxEnemyIndex)); 
-            enemy.StartAutoEnemyCoroutine(); // 적이 죽는 시간 계산 후 자동으로 Die() 호출
-            autoPlayer.StartAutoAttack(playerAttackTime); // 플레이어 공격 시작
-            
+            // 이번 주기에 등장할 적을 희귀 확률 기반으로 추첨!
+            int pickedIndex = enemyManager.GetRandomCommonEnemyIndexWithFix(
+                unlockAutoOnlineUprade.maxEnemyIndex,
+                rareProbabilityOfEnemy
+            );
+            EnemyDataSo targetEnemyData = enemyManager.GetEnemyDataSoByIndex(pickedIndex);
+
+            // 비주얼 연출 시작 (뽑힌 몬스터와 동일한 외형으로 도망치다 사망)
+            EnemyAuto enemy = GetEnemy(targetEnemyData);
+            enemy.StartAutoEnemyCoroutine();
+            autoPlayer.StartAutoAttack(playerAttackTime);
+
+            // 정확한 주기 대기 (이 시간이 지나면 무조건 보상 지급 보장!)
             yield return new WaitForSecondsRealtime(autoOnlineRewardCycle);
+
+            // 보상 확정 지급 (뽑힌 몬스터의 drop 데이터 기준)
+            if (targetEnemyData != null)
+            {
+                OnKillEnemyByAutoPlayer(
+                    targetEnemyData.clickDrop,
+                    targetEnemyData.coinDrop,
+                    dungeonManager.RollRareResourceDrop()
+                );
+            }
         }
     }
 //------------------- 오토 UI 관련 ---------------------------------//
@@ -312,18 +326,17 @@ public class AutoManager : MonoBehaviour
     public void UnlockAutoOnlineUpgrade(int currentSoID)
     {
         if (currentSoID > unlockAutoOnlineUprade.unlockedMaxID 
-        && goodsManager.SpendClick(autoOnlineUpradeSo[currentSoID].needClick))
+            && goodsManager.SpendClick(autoOnlineUpradeSo[currentSoID].needClick))
         {
             unlockAutoOnlineUprade.unlockedMaxID = currentSoID;
-            SaveUnlockAutoOnlineUpgrade(); // 변경 사항 저장
-            ApplyAutoOnlineUpgradeStat(); // 스탯 적용
-            UpdateAutoOnlineUpgradeUI(currentSoID); // UI 업데이트
+            SaveUnlockAutoOnlineUpgrade();
+            
+            AutoAnimationInit(); 
+            TotalResetAutoBattleStats(nameof(UnlockAutoOnlineUpgrade));
+            
+            UpdateAutoOnlineUpgradeUI(currentSoID);
             autoBackgroundManager.SetPrefabsSpriteUpdateData(currentSoID);
-            Debug.Log($"AutoOnlineUprade ID {currentSoID} 해금 완료!");
-        }
-        else
-        {
-            Debug.Log($"AutoOnlineUprade ID {currentSoID}는 이미 해금되어 있습니다.");
+            TestLogger.Log($"AutoOnlineUprade ID {currentSoID} 해금 완료!");
         }
     }
 //-------------------- 오토 애니메이션 --------------------------------//
@@ -342,7 +355,7 @@ public class AutoManager : MonoBehaviour
         currentRewardCycleTime = Mathf.Max(currentRewardCycleTime, 0f); 
 
 
-        const float MIN_CYCLE_TIME = 0f; // 시스템이 안전하게 돌아갈 최소 시간 (예: 1초)
+        const float MIN_CYCLE_TIME = 1f; // 시스템이 안전하게 돌아갈 최소 시간 (예: 1초)
         autoOnlineRewardCycle = Mathf.Max(300f + totalTimeReduction, MIN_CYCLE_TIME);
 
         rareProbabilityOfEnemy = autoOnlineUpradeSo[unlockAutoOnlineUprade.unlockedMaxID].rareProbabilityOfEnemy;
@@ -418,13 +431,6 @@ public class AutoManager : MonoBehaviour
         TotalResetAutoBattleStats(nameof(ApplyAutoPlayerAnimatorOverride));
     }
     // -------------------- 오토 업그레이드 스탯 적용 --------------------------------//
-    private void ApplyAutoOnlineUpgradeStat()
-    {
-        autoOnlineRewardCycle += autoOnlineUpradeSo[unlockAutoOnlineUprade.unlockedMaxID].upgradeSpeedAmount;
-        rareProbabilityOfEnemy = autoOnlineUpradeSo[unlockAutoOnlineUprade.unlockedMaxID].rareProbabilityOfEnemy;
-    
-        TotalResetAutoBattleStats(nameof(ApplyAutoOnlineUpgradeStat));
-    }
     private void ApplyAutoAnimeSpeed()
     {
         playerAttackTime = autoOnlineRewardCycle - playerAttackAnimeCycle;
@@ -440,42 +446,18 @@ public class AutoManager : MonoBehaviour
     }
     private void TotalResetAutoBattleStats(string where = "Unknown")
     {
-        if (!isCanHardResetAutoBattleCoroutine) return; // 코루틴 강제 재시작 가능 여부 확인
+        if (!isCanHardResetAutoBattleCoroutine) return;
 
-        TestLogger.Log($"{ColorPalette.Legend}[AutoManager] HardRestAutoBattle{ColorPalette.End} In {where}()");
+        TestLogger.Log($"{ColorPalette.Legend}[AutoManager] RefreshAutoBattle{ColorPalette.End} In {where}()");
 
-        SetPlayerAttackAnimeCycle();    // - playerAttackAnimeCycle
-        CalculateAutoBattleStats();     // 오토 배틀 스탯 계산 - autoEnemyMoveSpeed - enemyDieDurationTime
+        SetPlayerAttackAnimeCycle();
+        CalculateAutoBattleStats();
         ApplyAutoAnimeSpeed();
 
-        SaveUnlockAutoOnlineUpgrade(); // 저장
-
-        // 코루틴 강제 재시작
-        HardResetAutoBattleCoroutine();
-        UpdateAutoBackgroundSpeed(); // 오토 배경 이동 속도 업데이트
-        SetBackgroundPosInit(true);
+        SaveUnlockAutoOnlineUpgrade();
+        UpdateAutoBackgroundSpeed(); // 배경 속도만 부드럽게 갱신 (위치 초기화 X)
     }
 
-    private void HardResetAutoBattleCoroutine()
-    {
-        if (autobattleCoroutine != null)
-        {
-            StopCoroutine(autobattleCoroutine);
-            autoPlayer.StopAutoAttack();
-            foreach(EnemyAuto enemyAuto in _activeEnemies) // 활성화 된 적 모두 되돌려 보내기
-            {
-                enemyAuto.InitValues();
-                ReleaseEnemy(enemyAuto);
-            }
-
-            int activeCount = _activeEnemies.Count;
-            for(int i = 0; i < activeCount; i++)
-                ReleaseActiveEnemy();
-        }
-        Debug.Log($"{ColorPalette.Legend}[AutoManager]{ColorPalette.End} Will start new UpdateAutoBattleRoutine coroutine.");
-        autobattleCoroutine = null;
-        autobattleCoroutine = StartCoroutine(UpdateAutoBattleRoutine());
-    }
 //---------------------- 오토 세이브 -----------------------------------//
     public void SaveUnlockAutoOnlineUpgrade()
     {
@@ -503,7 +485,7 @@ public class AutoManager : MonoBehaviour
             obj.enemyTransform.position = autoEnemySpwanTrans.position; // 적이 소환될 위치로 초기화
 
             obj.autoManager = this; // EnemyAuto에 AutoManager 참조 전달
-            obj.dungeonManager = dungeonManager;
+            //obj.dungeonManager = dungeonManager;
 
             obj.enemyTransform.gameObject.name = $"Enemy_Pooled_{i + 1}"; // 이름 변경
             obj.enemyTransform.gameObject.SetActive(false);
@@ -547,10 +529,9 @@ public class AutoManager : MonoBehaviour
     {
         if (_pool.Contains(obj)) return;
 
-        obj.enemyTransform.gameObject.name = $"Enemy_Released_{_pool.Count + 1}"; // 이름 변경
-
+        obj.enemyTransform.gameObject.name = $"Enemy_Released_{_pool.Count + 1}";
         obj.enemyTransform.gameObject.SetActive(false);
-        obj.enemyTransform = autoEnemySpwanTrans;
+        obj.enemyTransform.position = autoEnemySpwanTrans.position; // ★ .position 수정!
 
         _pool.Enqueue(obj);
     }

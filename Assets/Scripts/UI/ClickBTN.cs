@@ -13,6 +13,8 @@ public class ClickBTN : MonoBehaviour
     public DungeonStageLoder dungeonStageLoder;
     public MainSenceUIManager mainSenceUIManager;
     public AutoManager autoManager;
+    public ScreenEffectManager screenEffectManager;
+    public CameraManager cameraManager;
 
     [Header("Tap Objects")]
     public GameObject[] tapObjects;
@@ -136,10 +138,19 @@ public class ClickBTN : MonoBehaviour
 // --------------------- 기타 ---------------------//
     public void RetrunToMainSence()
     {
-        playerHealth.ChangePlayerActiveState(true); // 플레이어 오브젝트 비활성화
-        dungeonStageLoder.CloseCurrentStage(); // 던전 Stage 끄기
-        dungeonManager.DungeonUIInit(); // 던전 UI 초기화 - 혹시 모르는 보험
-        autoManager.AutoBackgroundUIOpen(true);
-        mainSenceUIManager.OpenMainUI(true); // 메인 UI 열기
+        Action returnAction = () =>
+        {
+            playerHealth.ChangePlayerActiveState(true);
+            dungeonStageLoder.CloseCurrentStage();
+            dungeonManager.DungeonUIInit();
+            cameraManager.OpenCinemaCameraByInt(StageCamType.Auto); // ★ 메인 카메라로 복귀!
+            autoManager.AutoBackgroundUIOpen(true);
+            mainSenceUIManager.OpenMainUI(true);
+        };
+
+        if (screenEffectManager != null)
+            screenEffectManager.PlayTransitionFade(returnAction);
+        else
+            returnAction();
     }
 }

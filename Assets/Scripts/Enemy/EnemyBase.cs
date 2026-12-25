@@ -17,6 +17,7 @@ public abstract class EnemyBase : Entity
     public BoxCollider2D groundCol2D;
     public BoxCollider2D hitboxCollider;
     public Transform auraSpawnTransform; // 없으면 spriteRenderer.bounds.center 자동 사용
+    public ScreenEffectManager screenEffectManager;
 
     [Header("Data & Runtime Stats")]
     [SerializeField] protected EnemyDataSo baseData;

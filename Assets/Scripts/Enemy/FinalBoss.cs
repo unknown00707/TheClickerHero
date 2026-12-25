@@ -13,6 +13,8 @@ public class FinalBoss : MiddleBoss
     private void CheckPhaseTransition()
     {
         // currentPhase가 1이면 phaseConfigs[0] 검사 (2페이즈 진입 조건)
+        screenEffectManager.ShakeCamera();
+        
         int configIndex = currentPhase - 1;
         if (configIndex < BossData.phaseConfigs.Count)
         {

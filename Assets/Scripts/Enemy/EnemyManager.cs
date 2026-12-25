@@ -6,6 +6,7 @@ using UnityEngine;
 public class EnemyManager : MonoBehaviour
 {
     public DungeonManager dungeonManager;
+    public ScreenEffectManager screenEffectManager;
     public GameObject emptyEnemyPrefab; // 잡몹 전용 풀링 프리팹
     public Transform playerTransform;
     public PlayerHealth playerHealth;
@@ -56,6 +57,7 @@ public class EnemyManager : MonoBehaviour
         enemy.playerHealth = playerHealth;
         enemy.enemyManager = this;
         enemy.dungeonManager = dungeonManager;
+        enemy.screenEffectManager = screenEffectManager;
     }
 
     void EnemyPoolDictInit()
@@ -162,10 +164,6 @@ public class EnemyManager : MonoBehaviour
     }
 
     // ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 통합 사망 및 클리어 처리 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ //
-
-    // 기존 EnemyComme 코드 호환용 래퍼 (나중에 EnemyComme에서도 OnEnemyDead를 직접 부르셔도 됩니다)
-    public void ReturnEnemyToPool(EnemyComme enemyComme, bool isDead = false) => OnEnemyDead(enemyComme, isDead);
-
     // ★ 잡몹, 중간 보스, 최종 보스 사망을 모두 처리하는 단일 통합 함수
     public void OnEnemyDead(EnemyBase enemy, bool isDead = true)
     {
@@ -244,43 +242,54 @@ public class EnemyManager : MonoBehaviour
 
         return possibleEnemyCount - 1;
     }
-    public int GetRandomEnemyIndexWithFix(int maxIndex, float targetProbability)
+    // 자동 사냥용 가중치 랜덤 추출 (일반 몬스터만 대상)
+    public int GetRandomCommonEnemyIndexWithFix(int maxIndex, float targetProbability)
     {
-        if (maxIndex <= 0) return 0;
-        if (targetProbability >= 1f) return maxIndex;
+        // 0 ~ maxIndex 사이의 일반 몬스터(Common) 인덱스 목록만 수집
+        List<int> validIndices = new();
+        for (int i = 0; i <= maxIndex && i < enemyDataList.Count; i++)
+        {
+            if (enemyDataList[i] != null && enemyDataList[i].enemyGrade == EnemyGrade.Common)
+                validIndices.Add(i);
+        }
 
-        int count = maxIndex + 1;
+        if (validIndices.Count == 0) return 0;
+        if (validIndices.Count == 1 || targetProbability >= 1f) return validIndices[^1];
+
+        int count = validIndices.Count;
+        int lastPos = count - 1;
         float[] weights = new float[count];
-        float sumOfRest = 0;
+        float sumOfRest = 0f;
 
-        for (int i = 0; i < maxIndex; i++)
+        for (int i = 0; i < lastPos; i++)
         {
             weights[i] = Mathf.Pow(autoManager.rewardFunctionMultiplier, i);
             sumOfRest += weights[i];
         }
 
         float fixWeight = sumOfRest * (targetProbability / (1f - targetProbability));
-        weights[maxIndex] = fixWeight;
+        weights[lastPos] = fixWeight;
 
         float totalWeight = sumOfRest + fixWeight;
         float randomValue = Random.Range(0f, totalWeight);
-        float currentWeight = 0;
+        float currentWeight = 0f;
 
         for (int i = 0; i < count; i++)
         {
             currentWeight += weights[i];
-            if (randomValue < currentWeight) return i;
+            if (randomValue < currentWeight)
+                return validIndices[i];
         }
 
-        return maxIndex;
+        return validIndices[lastPos];
     }
     private void CalcuateMaxEnemyIndexByStageLevel(int stageLevel)
     {
         int maxId = maxEnemyIndexByStageLevelDict
-                    .Where(pair => pair.Key <= stageLevel)
-                    .Select(pair => pair.Value)
-                    .DefaultIfEmpty(0)
-                    .Max();
+                .Where(pair => pair.Key <= stageLevel)
+                .Select(pair => pair.Value)
+                .DefaultIfEmpty(0)
+                .Max();
         autoManager.UpdateMaxEnemyIndex(maxId);
     }
     public EnemyDataSo GetEnemyDataSoByIndex(int index)
@@ -291,6 +300,22 @@ public class EnemyManager : MonoBehaviour
         }
         TestLogger.LogError($"{ColorPalette.Red}[EnemyManager]{ColorPalette.End} EnemyDataSo 인덱스 {index}가 범위를 벗어났습니다!");
         return null;
+    }
+    public float GetAverageCommonEnemyClickDrop(int maxIndex)
+    {
+        float sum = 0f;
+        int count = 0;
+
+        for (int i = 0; i <= maxIndex && i < enemyDataList.Count; i++)
+        {
+            if (enemyDataList[i] != null && enemyDataList[i].enemyGrade == EnemyGrade.Common)
+            {
+                sum += enemyDataList[i].clickDrop;
+                count++;
+            }
+        }
+
+        return count > 0 ? (sum / count) : 1f;
     }
     public void LoadCSVDataToInitPoolDict()
     {
@@ -333,7 +358,10 @@ public class EnemyManager : MonoBehaviour
                     if (id >= 0 && id < enemyDataList.Count)
                     {
                         enemyDataForStage.Add(enemyDataList[id]);
-                        if (id > maxId) maxId = id;
+                        if (enemyDataList[id].enemyGrade == EnemyGrade.Common && id > maxId)
+                        {
+                            maxId = id;
+                        }
                     }
                     else
                     {
