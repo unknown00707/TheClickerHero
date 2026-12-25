@@ -11,6 +11,13 @@ public class GoodsData
         get { return goodsCount; }
         set { goodsCount = Mathf.Max(0, value); }
     }
+
+    [SerializeField] private int reincarnationGoods;
+    public int ReincarnationGoods
+    {
+        get { return reincarnationGoods; }
+        set { reincarnationGoods = Mathf.Max(0, value); }
+    }
 }
 
 public class GoodsManager : MonoBehaviour
@@ -21,13 +28,14 @@ public class GoodsManager : MonoBehaviour
     private readonly string fileName = "SaveGoodsData.json";
 
     public int GOODS => goodsData.GoodsCount;
+    public int REINCARNATION_GOODS => goodsData.ReincarnationGoods;
 
     void Start()
     {
         LoadGoods();
         GoodTXTUpdate();
     }
-
+//--------------ADD------------------//
     public void AddGoods()
     {
         goodsData.GoodsCount += (int)playerStatsManager.playerStats.Click;
@@ -42,7 +50,12 @@ public class GoodsManager : MonoBehaviour
 
         GameManger.instance.SaveGame();
     }
-
+    public void AddReincarnationGoods(int amount)
+    {
+        goodsData.ReincarnationGoods += Mathf.Max(0, amount);
+        SaveGoods();
+    }
+//-------------SPEND--------------------//
     public bool SpendClick(int amount)
     {
         if (amount > goodsData.GoodsCount)
@@ -54,10 +67,24 @@ public class GoodsManager : MonoBehaviour
             return true;
         }
     }
-
+    public bool SpendReincarnationGoods(int amount)
+    {
+        if (amount > goodsData.ReincarnationGoods) return false;
+        goodsData.ReincarnationGoods -= amount;
+        SaveGoods();
+        return true;
+    }
+//------------------UI--------------------//
     public void GoodTXTUpdate()
     {
         GoodsCountTxt.text =  "Coins: " + goodsData.GoodsCount;
+    }
+//----------------Save-Load-환생----------------//
+    public void ResetGoodsForReincarnation()
+    {
+        goodsData.GoodsCount = 0; // 일반 재화만 0으로 초기화 (reincarnationGoods는 유지!)
+        GoodTXTUpdate();
+        SaveGoods();
     }
     public void SaveGoods() => GameManger.instance.SaveData(goodsData, fileName);
 

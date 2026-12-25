@@ -60,6 +60,7 @@ public class PlayerStasData
     public int coinMulitplier = 1;
     public float benefitEffect = 0.0f;
     public float reincarnationBonus = 0.0f;
+    public int reincarnationCount = 0; // 누적 환생 횟수
 
     public float Health => health.GetFinalValue(benefitEffect, reincarnationBonus);
     public float AttackPower => attackPower.GetFinalValue(benefitEffect, reincarnationBonus);

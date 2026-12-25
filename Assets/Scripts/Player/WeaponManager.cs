@@ -101,6 +101,21 @@ public class WeaponManager : MonoBehaviour
     {
         return weaponDataArray[unlockWeaponData.equippedWeaponIndex];
     }
+//-----------------------환생-------------------------------------------------------//
+    public void ResetWeaponsForReincarnation()
+    {
+        unlockWeaponData.weaponUnlockStatus = new List<int> { 0 };
+        unlockWeaponData.equippedWeaponIndex = 0;
+        currentWeaponIndex = 0;
+
+        if (activablePlayer != null)
+            activablePlayer.SetSameAnimeOverride(GetCurrentWeaponData());
+        if (autoManager != null)
+            autoManager.SetSameWeaponAnimeOverride();
+
+        UpdateWeaponUI();
+        SaveWeaponData();
+    }
 //-----------------------Save/Load--------------------------------------------------//
     public void SaveWeaponData() => GameManger.instance.SaveData(unlockWeaponData, SAVE_FILE_NAME);
     public void LoadWeaponData()

@@ -37,8 +37,9 @@ public class PlayerSkinManager : MonoBehaviour
         LoadSkins(); // 게임 시작 시 스킨 데이터 로드
         SetupSkinUI(saveData.equippedSkin); // 현재 장착된 스킨 UI 설정
 
-        LanguageManager.Instance.OnLanguageChanged += () => SetupSkinUI(saveData.equippedSkin); // 언어 변경 시 UI 업데이트
+        LanguageManager.Instance.OnLanguageChanged += HandleLanguageChanged; // 언어 변경 시 UI 업데이트
     }
+    private void HandleLanguageChanged() => SetupSkinUI(currentSkinIndex);
     private void SetupSkinUI(int skinIndex)
     {
         bool isUnlocked = saveData.unlockedSkins.Contains(skinIndex);
@@ -110,7 +111,25 @@ public class PlayerSkinManager : MonoBehaviour
 
         return allSkins[saveData.equippedSkin].skinOverrideController;
     }
+    private void OnDestroy()
+    {
+        LanguageManager.Instance.OnLanguageChanged -= HandleLanguageChanged; // 언어 변경 이벤트 해제
+    }
+//------------------- 환생 -------------------------//
+    public void ResetSkinsForReincarnation()
+    {
+        saveData.unlockedSkins = new List<int> { 0 };
+        saveData.equippedSkin = 0;
+        currentSkinIndex = 0;
 
+        UpPlayerSkin();
+        if (autoManager != null)
+            autoManager.ApplyAutoPlayerAnimatorOverride();
+
+        SetupSkinUI(0);
+        SaveSkins();
+    }
+//------------------- 세이브-로드 -------------------//
     public void SaveSkins() => GameManger.instance.SaveData(saveData, SAVE_FILE_NAME);
     public void LoadSkins()
     {
@@ -118,9 +137,4 @@ public class PlayerSkinManager : MonoBehaviour
         UpPlayerSkin();
     }
 
-
-    private void OnDestroy()
-    {
-        LanguageManager.Instance.OnLanguageChanged -= () => SetupSkinUI(saveData.equippedSkin); // 언어 변경 이벤트 해제
-    }
 }

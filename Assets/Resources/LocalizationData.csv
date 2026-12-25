@@ -21,6 +21,9 @@ TXT_STATS_WINDOW,능력치,Stats
 TXT_UPGRADE_WINDOW,업그래이드,Upgrade
 TXT_RELIC_WINDOW,유물,Relic
 TXT_DUNGEON_WINDOW,던전,Dungeon
+TXT_REINC_WINDOW,환생,Recination
+TXT_WEAPON_WINDOW,무기,Weapon
+TXT_SKIN_WINDOW,스킨,Skin
 TXT_ATK,공격력 :,Attack :
 TXT_DEFENCE,방어력 :,Defence :
 TXT_HEALTH,생명력 :,Health :
@@ -55,3 +58,14 @@ DGN_DESC_TOOLTIP_RELIC_TITLE,유물 보상,Relic Reward
 AUTO_OFFLINE_TITLE,오프라인 보상,Offline Reward
 AUTO_OFFLINE_CONTENT,얻은 클릭 : {GettenClick},Clicks Obtained : {GettenClick}
 AUTO_OFFLINE_GET,보상 받기,Get Reward
+RELIC_UNKNOWN_TITLE,???,???
+RELIC_NOT_FOUND,유물 정보를 찾을 수 없습니다.,Relic information not found.
+RELIC_HINT_BOSS,최종 보스 처치 시 획득,Defeat Final Boss to unlock
+RELIC_HINT_NORMAL,던전 몬스터 처치 시 확률 획득,Random drop from dungeon monsters
+RELIC_LOCKED_DESC,아직 획득하지 않은 유물입니다.\n({Hint}),You have not unlocked this relic yet.\n({Hint})
+AUTO_UPGRADE_DESC,업그레이드 필요 클릭: {NeedClick}\n업그레이드 속도: {SpeedAmount}\n희귀 확률: {RareProb}%,Required Clicks: {NeedClick}\nCycle Reduction: {SpeedAmount}\nRare Chance: {RareProb}%
+AUTO_UPGRADE_DONE,업그레이드 완료,Upgrade Complete
+AUTO_UPGRADE_LOCKED,전 단계 업그레이드 필요,Previous Upgrade Required
+REINC_REQ_GOODS,필요 재화: {Current} / {Required},Required Goods: {Current} / {Required}
+REINC_REWARD_DESC,환생 시 획득: 영혼석 +{Goods}개 / 영구 보너스 +{Bonus}%,Reincarnation Reward: Soul Stones +{Goods} / Permanent Bonus +{Bonus}%
+REINC_NOT_ENOUGH,재화가 부족합니다,Not enough goods

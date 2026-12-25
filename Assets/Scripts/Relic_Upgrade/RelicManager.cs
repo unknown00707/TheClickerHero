@@ -30,6 +30,11 @@ public class RelicManager : MonoBehaviour
     private readonly HashSet<int> ownedRelicIdSet = new();
     private readonly RelicSaveData saveData = new();
     private readonly string RELIC_SAVE_FILE_NAME = "SaveRelicData.json";
+    private readonly string RELIC_UNKNOWN_TITLE = "RELIC_UNKNOWN_TITLE";
+    private readonly string RELIC_NOT_FOUND = "RELIC_NOT_FOUND";
+    private readonly string RELIC_HINT_BOSS = "RELIC_HINT_BOSS";
+    private readonly string RELIC_HINT_NORMAL = "RELIC_HINT_NORMAL";
+    private readonly string RELIC_LOCKED_DESC = "RELIC_LOCKED_DESC";
 
     // 유물을 새로 획득했을 때 UI 팝업 등을 띄우기 위한 이벤트 (필요 시 구독해서 사용)
     public event Action<RelicDataSo> OnRelicUnlocked;
@@ -68,15 +73,31 @@ public class RelicManager : MonoBehaviour
     public string[] ToTooltipByGetID(string idStr)
     {
         if (!int.TryParse(idStr, out int relicId) || !relicDict.TryGetValue(relicId, out RelicDataSo relic))
-            return new string[] { "???", "유물 정보를 찾을 수 없습니다." };
+        {
+            return new string[] 
+            { 
+                LanguageManager.Instance.GetText(RELIC_UNKNOWN_TITLE), 
+                LanguageManager.Instance.GetText(RELIC_NOT_FOUND) 
+            };
+        }
 
         if (!HasRelic(relicId))
         {
-            string hint = relic.isBossExclusive ? "최종 보스 처치 시 획득" : "던전 몬스터 처치 시 확률 획득";
-            return new string[] { "???", $"아직 획득하지 않은 유물입니다.\n({hint})" };
+            string hintKey = relic.isBossExclusive ? RELIC_HINT_BOSS : RELIC_HINT_NORMAL;
+            string hintText = LanguageManager.Instance.GetText(hintKey);
+            string desc = LanguageManager.Instance.GetText(RELIC_LOCKED_DESC).ReplaceTags("Hint", hintText);
+            
+            return new string[] { LanguageManager.Instance.GetText(RELIC_UNKNOWN_TITLE), desc };
         }
 
-        return new string[] { relic.relicName, relic.description };
+        // SO에 CSV 키를 적으면 번역되고, 일반 텍스트를 적어두면 [텍스트] 대신 그대로 출력되도록 안전 처리
+        string title = LanguageManager.Instance.GetText(relic.relicName);
+        if (title == $"[{relic.relicName}]") title = relic.relicName;
+
+        string description = LanguageManager.Instance.GetText(relic.description);
+        if (description == $"[{relic.description}]") description = relic.description;
+
+        return new string[] { title, description };
     }
     // ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 유물 획득 & 드롭 판정 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ //
 

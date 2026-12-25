@@ -310,6 +310,20 @@ public class DungeonManager : MonoBehaviour
         }
     }
 
+//-------------------환생---------------------------//
+    public void ResetDungeonProgressForReincarnation()
+    {
+        for (int i = 0; i < dungeonDataToJson.isCleared.Count; i++)
+        {
+            dungeonDataToJson.isCleared[i] = false;
+        }
+        currentDungeonMainFloor = 0;
+        currentDungeonSubFloor = 0;
+        SaveDungeonDataToJson();
+    }
+    public int GetClearedDungeonCount() => dungeonDataToJson.isCleared.FindAll(c => c).Count;
+    
+//------------------save-load-----------------------//
     public void SaveDungeonDataToJson()
     {
         GameManger.instance.SaveData(dungeonDataToJson, dungeonDataFileName);

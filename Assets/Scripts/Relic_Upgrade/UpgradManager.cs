@@ -240,13 +240,43 @@ public class UpgradManager : MonoBehaviour
     }
     private (bool isPercentage, float amount) CalculateStatType(CalcType calcType, float value)
     {
-        if (calcType == CalcType.Add) return (false, 0);
+        if (calcType == CalcType.Add) return (false, value);
         if (calcType == CalcType.Multiply) return (true, value);
 
         return (false, 0); // 기본값 반환
     }
+// ------------------- 환생 ------------------------------- //
+    public void ResetUpgradesForReincarnation()
+    {
+        upgradNodeInfoDictionary.Clear();
+        upradeSaveData.nodeInfos.Clear();
+
+        foreach (string nodeID in upgradExplainDictionary.Keys)
+        {
+            bool isFirst = nodeID == "FIRST_UPGRADE";
+            upgradNodeInfoDictionary[nodeID] = new NodeInfo
+            {
+                nodeID = nodeID,
+                level = 0,
+                isUnLock = isFirst,
+                isMaxLevel = false
+            };
+        }
+
+        upradeSaveData.upgradGroupUnlockStatus = new List<bool>(new bool[upgradGroupObjects.Count]);
+        if (upradeSaveData.upgradGroupUnlockStatus.Count > 0)
+            upradeSaveData.upgradGroupUnlockStatus[0] = true;
+
+        for (int i = 0; i < upgradGroupObjects.Count; i++)
+        {
+            if (upgradGroupObjects[i] != null)
+                upgradGroupObjects[i].SetActive(i == 0);
+        }
+
+        UpdateContentSize();
+        SaveUpgradData();
+    }
 // ------------------- 세이브 & CSV 로드 ------------------ //
-    // 🌟 세이브 로직 수정본 (하나의 파일로 깔끔하게)
     public void SaveUpgradData()
     {
         upradeSaveData.nodeInfos.Clear();
@@ -292,7 +322,7 @@ public class UpgradManager : MonoBehaviour
                 [0] = true // 첫 번째 그룹은 기본적으로 열려있도록 설정
             };
 
-            GameManger.instance.LoadData(upradeSaveData, UPGRAD_SAVE_FILE_NAME); // 저장된 초기 데이터 로드
+            SaveUpgradData();
         }
     }
     // 🌟 CSV 읽기 수정본 (인덱스 수정 완료)

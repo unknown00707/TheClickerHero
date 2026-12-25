@@ -99,6 +99,14 @@ public class AutoManager : MonoBehaviour
     public float[] autoBackgroundMoveSpeed; // 오토 배경 이동 속도 배열  - layer1 부터 
     private Vector3 cachedBottomLeft;
     private float cachedWorldOffsetY;
+    
+    [Header("ForLanguage")]
+    private int currentViewedUpgradeID = 0;
+    private readonly string AUTO_UPGRADE_DESC = "AUTO_UPGRADE_DESC";
+    private readonly string AUTO_UPGRADE_DONE = "AUTO_UPGRADE_DONE";
+    private readonly string AUTO_UPGRADE_LOCKED = "AUTO_UPGRADE_LOCKED";
+
+
     void Awake()
     {
         loginTime = DateTime.Now;
@@ -295,26 +303,27 @@ public class AutoManager : MonoBehaviour
 //------------------- 오토 UI 관련 ---------------------------------//
     public void UpdateAutoOnlineUpgradeUI(int currentSoID)
     {
-        // 현재 적 ID에 따라 적용 가능한 업그레이드 찾기
+        currentViewedUpgradeID = currentSoID;
         AutoOnlineUpradeSo applyUISo = autoOnlineUpradeSo[currentSoID];
 
-        if (currentSoID - unlockAutoOnlineUprade.unlockedMaxID == 1) // 현재 해금된 업그레이드 ID와 비교 , 해금 할 놈
+        if (currentSoID - unlockAutoOnlineUprade.unlockedMaxID == 1)
         {
-            string text = $"업그레이드 필요 클릭: {applyUISo.needClick}\n" +
-                            $"업그레이드 속도: {applyUISo.upgradeSpeedAmount}\n" +
-                            $"희귀 확률: {applyUISo.rareProbabilityOfEnemy * 100}%";
+            string text = LanguageManager.Instance.GetText(AUTO_UPGRADE_DESC).ReplaceTags(
+                "NeedClick", applyUISo.needClick,
+                "SpeedAmount", applyUISo.upgradeSpeedAmount,
+                "RareProb", (applyUISo.rareProbabilityOfEnemy * 100f).ToString("F1")
+            );
             SetAutoOnlineUpgradUI(applyUISo.lockedSprite, true, text);
         }
-        else if (currentSoID <= unlockAutoOnlineUprade.unlockedMaxID) // 이미 해금 된 놈
+        else if (currentSoID <= unlockAutoOnlineUprade.unlockedMaxID)
         {
-            string text = "업그레이드 완료";
-            SetAutoOnlineUpgradUI(applyUISo.unlockSprite, false, text);
+            SetAutoOnlineUpgradUI(applyUISo.unlockSprite, 
+            false, LanguageManager.Instance.GetText(AUTO_UPGRADE_DONE));
         }
-        else // 해금이 안되고 단계를 뛰어 넘은 놈
+        else
         {
-            // autoOnlineApplyBTN.SetActive(false); ==> 구조 바꿀 뜻
-            string text = "전 단계 업그레이드 필요";
-            SetAutoOnlineUpgradUI(applyUISo.lockedSprite, false, text);
+            SetAutoOnlineUpgradUI(applyUISo.lockedSprite, 
+            false, LanguageManager.Instance.GetText(AUTO_UPGRADE_LOCKED));
         }
     }
     private void SetAutoOnlineUpgradUI(Sprite sprite, bool isOpen, string text)
@@ -458,7 +467,7 @@ public class AutoManager : MonoBehaviour
         UpdateAutoBackgroundSpeed(); // 배경 속도만 부드럽게 갱신 (위치 초기화 X)
     }
 
-//---------------------- 오토 세이브 -----------------------------------//
+//---------------------- 오토 세이브 & 환생 -----------------------------------//
     public void SaveUnlockAutoOnlineUpgrade()
     {
         GameManger.instance.SaveData(unlockAutoOnlineUprade, SAVE_UNLOCK_AUTO_ONLINE_UPGRADE_FILE_NAME);
@@ -469,6 +478,17 @@ public class AutoManager : MonoBehaviour
             GameManger.instance.SaveData(unlockAutoOnlineUprade, SAVE_UNLOCK_AUTO_ONLINE_UPGRADE_FILE_NAME); // 파일이 없으면 새로 저장
         GameManger.instance.LoadData(unlockAutoOnlineUprade, SAVE_UNLOCK_AUTO_ONLINE_UPGRADE_FILE_NAME);
     
+    }
+
+    public void ResetAutoProgressForReincarnation()
+    {
+        unlockAutoOnlineUprade.unlockedMaxID = 0;
+        unlockAutoOnlineUprade.maxEnemyIndex = 0;
+        SaveUnlockAutoOnlineUpgrade();
+
+        AutoAnimationInit();
+        UpdateAutoOnlineUpgradeUI(0);
+        TotalResetAutoBattleStats(nameof(ResetAutoProgressForReincarnation));
     }
 
 // --------------------- 오토 배틀 적 인스턴스 풀링 ---------------------//
@@ -609,6 +629,32 @@ public class AutoManager : MonoBehaviour
         foreach(var obj in _activeEnemies)
         {
             obj.ActiveAutoEnemySprite(isCureentSecne);
+        }
+    }
+//------------------------언어 설정 관련 -------------------------//
+    private void OnEnable()
+    {
+        if (LanguageManager.Instance != null)
+            LanguageManager.Instance.OnLanguageChanged += HandleLanguageChanged;
+    }
+
+    private void OnDisable()
+    {
+        if (LanguageManager.Instance != null)
+            LanguageManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+    }
+
+    private void HandleLanguageChanged()
+    {
+        // 1. 현재 보고 있는 자동 사냥 업그레이드 UI 텍스트 갱신
+        UpdateAutoOnlineUpgradeUI(currentViewedUpgradeID);
+
+        // 2. 오프라인 보상 팝업이 떠 있는 상태에서 언어를 바꿨다면 팝업 텍스트도 즉시 갱신
+        if (offlineRewardObj != null && offlineRewardObj.activeSelf)
+        {
+            offlineRewardTitle.text = $"{ColorPalette.Rare}{LanguageManager.Instance.GetText("AUTO_OFFLINE_TITLE")}{ColorPalette.End}";
+            string coloredValue = $"{ColorPalette.Yellow}{totalClickReward}{ColorPalette.End}";
+            offlineRewardContent.text = LanguageManager.Instance.GetText("AUTO_OFFLINE_CONTENT").ReplaceTags("GettenClick", coloredValue);
         }
     }
 }

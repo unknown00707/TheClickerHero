@@ -9,6 +9,10 @@ public class GameManger : MonoBehaviour
     public PlayerStatsManager playerStatsManager;
     public GoodsManager goodsManager;
     public WeaponManager weaponManager;
+    public DungeonManager dungeonManager;
+    public AutoManager autoManager;
+    public AutoBackgroundManager autoBackgroundManager;
+    public RelicManager relicManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
@@ -30,6 +34,10 @@ public class GameManger : MonoBehaviour
         playerStatsManager.SavePlayerStats();
         goodsManager.SaveGoods();
         weaponManager.SaveWeaponData();
+        dungeonManager.SaveDungeonDataToJson();
+        autoManager.SaveUnlockAutoOnlineUpgrade();
+        autoBackgroundManager.SaveSpriteData();
+        relicManager.SaveRelicData();
     }
 
     public void SaveData<T>(T data, string fileName)

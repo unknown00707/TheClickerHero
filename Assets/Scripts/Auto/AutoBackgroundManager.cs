@@ -80,6 +80,8 @@ public class AutoBackgroundManager : MonoBehaviour
 
     public void SetPrefabsSpriteUpdateData(int id)
     {
+        if (id <= autoBackgroundSpriteData.unlockedMaxID) return;
+        
         // 데이터 업데이트
         autoBackgroundSpriteData.unlockedMaxID++;
         SaveSpriteData();

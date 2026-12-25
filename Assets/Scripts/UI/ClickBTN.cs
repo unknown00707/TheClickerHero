@@ -160,4 +160,10 @@ public class ClickBTN : MonoBehaviour
         else
             returnAction();
     }
+    public void ResetDungeonSelectUI()
+    {
+        currentDungeonID = 0;
+        dungeonSelectBTN.SetActive(dungeonManager.IsCanPlayDungeon(0));
+        OpenTapByIndexDungeonSelect();
+    }
 }
