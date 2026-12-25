@@ -195,6 +195,7 @@ public class EnemyManager : MonoBehaviour
         // 3. 남은 적이 0마리이고 실제 사망 처리라면 다음 스테이지 로드
         if (activeEnemies.Count == 0 && isDead)
         {
+            CancelInvoke(nameof(NextStageDungeonInvoke)); // ★ 중복 예약 방지
             Invoke(nameof(NextStageDungeonInvoke), enemy.deadTime + 0.1f);
         }
     }

@@ -5,14 +5,25 @@ public abstract class BossSkillBase : MonoBehaviour
 {
     [Header("Skill Basic Info")]
     public string skillName = "보스 스킬";
-    public float cooldown = 5f;
+    public string animTriggerName = "Skill1"; // 베이스 애니메이터 트리거 이름
+    public float cooldown = 6f;
     public float skillRange = 6f;
-    [Range(1, 3)] public int minPhase = 1; // 1이면 1페이즈부터 사용, 2면 2페이즈 광폭화 때만 해금!
+    [Range(1, 5)] public int minPhase = 1; // 높을수록 최우선 사용
+
+    [Header("Scene View Gizmo")]
+    public bool showGizmo = true;
+    public Color gizmoColor = new Color(1f, 0.5f, 0f, 0.35f);
 
     protected float lastUsedTime = -999f;
+    protected bool isActionTriggered = false;
+    protected bool isAnimFinished = false;
 
-    // 지금 이 스킬을 쓸 수 있는 상태인지 체크 (쿨타임 + 사거리 + 페이즈 조건)
-    public bool CanUseSkill(float distanceToPlayer, int currentPhase)
+    protected virtual void OnEnable()
+    {
+        lastUsedTime = -999f;
+    }
+
+    public virtual bool CanUseSkill(float distanceToPlayer, int currentPhase)
     {
         if (currentPhase < minPhase) return false;
         if (Time.time < lastUsedTime + cooldown) return false;
@@ -23,9 +34,39 @@ public abstract class BossSkillBase : MonoBehaviour
     public void StartSkill(MiddleBoss boss)
     {
         lastUsedTime = Time.time;
-        StartCoroutine(ExecuteSkillRoutine(boss));
+        isActionTriggered = false;
+        isAnimFinished = false;
+        boss.SetCurrentActiveSkill(this);
+        StartCoroutine(SkillWrapperRoutine(boss));
     }
 
-    // ★ 각 스킬(돌진, 탄막, 소환 등)이 자신만의 연출과 공격을 구현할 코루틴
+    // 애니메이션 클립에서 호출할 이벤트 수신기
+    public void TriggerSkillAction() => isActionTriggered = true;
+    public void FinishSkillAnimation() => isAnimFinished = true;
+
+    private IEnumerator SkillWrapperRoutine(MiddleBoss boss)
+    {
+        boss.SetAttackingState(true);
+        boss.FreezePosPublic();
+
+        if (!string.IsNullOrEmpty(animTriggerName))
+            boss.animator.SetTrigger(animTriggerName);
+
+        yield return StartCoroutine(ExecuteSkillRoutine(boss));
+
+        boss.UnfreezePosPublic();
+        boss.SetAttackingState(false);
+        boss.SetCurrentActiveSkill(null);
+        boss.SetRandomSkillRestCooldown(); // ★ 스킬 종료 후 3~5초 랜덤 휴식!
+    }
+
     protected abstract IEnumerator ExecuteSkillRoutine(MiddleBoss boss);
+
+    // 씬 뷰에서 스킬 사거리 및 판정 영역 시각화
+    protected virtual void OnDrawGizmosSelected()
+    {
+        if (!showGizmo) return;
+        Gizmos.color = gizmoColor;
+        Gizmos.DrawWireSphere(transform.position, skillRange);
+    }
 }

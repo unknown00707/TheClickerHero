@@ -1,126 +1,93 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class MiddleBoss : EnemyBase
 {
-    [Header("Boss Data & Skills")]
-    [SerializeField] protected BossDataSo bossData;
-    [SerializeField] protected List<BossSkillBase> bossSkills = new(); // 장착된 스킬 부품들
+    [Header("Boss Skills & Rest")]
+    [SerializeField] protected List<BossSkillBase> bossSkills = new();
+    [SerializeField] protected float minSkillRestTime = 3f;
+    [SerializeField] protected float maxSkillRestTime = 5f;
+
+    protected BossDataSo BossData => baseData as BossDataSo;
+    protected float nextSkillAvailableTime = 0f;
     protected int currentPhase = 1;
-    protected float basicAttackCoolTime = 0f;
+    protected BossSkillBase currentActiveSkill;
 
     protected override void OnEnable()
     {
         base.OnEnable();
         currentPhase = 1;
+        nextSkillAvailableTime = Time.time + Random.Range(1.5f, 3f);
 
-        // 인스펙터에서 따로 안 넣었어도 같은 오브젝트에 붙은 스킬 부품을 자동 수집!
         if (bossSkills.Count == 0)
             GetComponents(bossSkills);
 
-        PlayBossIntro();
+        if (BossData != null)
+            TestLogger.Log($"{ColorPalette.Epic}[보스 등장]{ColorPalette.End} {BossData.enemyName}");
     }
 
-    protected virtual void PlayBossIntro()
+    // ★ EnemyBase의 FixedUpdate에서 기본 공격 전에 먼저 호출됨!
+    protected override bool TryExecuteSpecialAction()
     {
-        TestLogger.Log($"{ColorPalette.Epic}[보스 등장]{ColorPalette.End} {bossData.enemyName}");
+        if (Time.time < nextSkillAvailableTime) return false;
+
+        BossSkillBase nextSkill = SelectNextSkill(vectorToPlayer.magnitude);
+        if (nextSkill != null)
+        {
+            nextSkill.StartSkill(this);
+            return true; // 스킬을 썼으므로 이번 프레임 기본 이동/공격 스킵
+        }
+        return false;
     }
 
-    public override void SynchronizeBySo(EnemyDataSo data)
+    protected virtual BossSkillBase SelectNextSkill(float dist)
     {
-        if (data is BossDataSo bData)
-        {
-            bossData = bData;
-            spriteRenderer.sprite = bossData.enemySprite;
-            animator.runtimeAnimatorController = bossData.enemyAnimatorOverride;
-            hitboxCollider.size = bossData.hitboxSize;
-            hitboxCollider.offset = bossData.hitboxOffset;
-            groundCol2D.size = bossData.groundSize;
-            groundCol2D.offset = bossData.groundOffset;
-            transform.localPosition = new Vector3(0f, bossData.transformOffset, 0f);
-        }
+        var usableSkills = bossSkills
+            .Where(s => s != null && s.CanUseSkill(dist, currentPhase))
+            .ToList();
+
+        if (usableSkills.Count == 0) return null;
+
+        int highestPhase = usableSkills.Max(s => s.minPhase);
+        var priorityPool = usableSkills.Where(s => s.minPhase == highestPhase).ToList();
+
+        return priorityPool[Random.Range(0, priorityPool.Count)];
     }
 
-    protected virtual void FixedUpdate()
+    public void SetRandomSkillRestCooldown() => nextSkillAvailableTime = Time.time + Random.Range(minSkillRestTime, maxSkillRestTime);
+    public void SetCurrentActiveSkill(BossSkillBase skill) => currentActiveSkill = skill;
+    public void OnBossSkillActionEvent()
     {
-        if (bossData == null || isDead || isAttacking) return;
-
-        float dist = vectorToPlayer.magnitude;
-
-        // 1. 장착된 특수 스킬 중 지금 쓸 수 있는 스킬이 있는지 먼저 확인!
-        foreach (var skill in bossSkills)
-        {
-            if (skill != null && skill.CanUseSkill(dist, currentPhase))
-            {
-                skill.StartSkill(this);
-                return;
-            }
-        }
-
-        // 2. 쓸 수 있는 특수 스킬이 없으면 기본 추적 및 기본 공격
-        if (dist > bossData.attackRange || Time.time < basicAttackCoolTime)
-        {
-            enemyRigidbody.linearVelocity = runtimeStats.moveSpeed * vectorToPlayer.normalized;
-        }
-        else
-        {
-            isAttacking = true;
-            FreezePos();
-            animator.SetTrigger(AttackHash);
-        }
+        if (currentActiveSkill != null)
+            currentActiveSkill.TriggerSkillAction();
     }
 
-    public void OnBossBasicAttackEnd()
+    public void OnBossSkillEndEvent()
     {
-        UnfreezePos();
-        basicAttackCoolTime = Time.time + bossData.attackCooldown;
-        isAttacking = false;
+        if (currentActiveSkill != null)
+            currentActiveSkill.FinishSkillAnimation();
     }
 
-    // 스킬 부품들이 호출할 수 있도록 열어둔 편의 메서드들
+    // 스킬 부품용 공용 헬퍼
     public void SetAttackingState(bool state) => isAttacking = state;
     public void FreezePosPublic() => FreezePos();
     public void UnfreezePosPublic() => UnfreezePos();
-    public Vector2 GetDirToPlayer() => dirToPlayer;
 
     public void FireBossAuraPublic(int count, float spreadAngle, float speed, float duration, float damageMult)
     {
-        if (isDead || bossData.auraPrefab == null) return;
-
-        float totalDamage = runtimeStats.attackPower * damageMult; // ★ runtimeStats 적용!
-        AuraManager.Instance.FireSpreadAura(
-            bossData.auraPrefab,
-            spriteRenderer.bounds.center,
-            dirToPlayer,
-            count,
-            spreadAngle,
-            totalDamage,
-            speed,
-            duration,
-            false
-        );
+        float bossSkillMult = BossData != null ? BossData.skillDamageMultiplier : 1f;
+        FireAura(count, spreadAngle, speed, duration, bossSkillMult * damageMult);
     }
 
     public override void Die()
     {
         if (isDead) return;
-        isDead = true;
+        StopAllCoroutines();
+        foreach (var skill in bossSkills)
+            skill?.StopAllCoroutines();
 
-        StopAllCoroutines(); // 진행 중이던 스킬 코루틴 즉시 중단
-        FreezePos();
-        isAttacking = false;
-        groundCol2D.enabled = false;
-        animator.enabled = false;
-        spriteRenderer.sortingOrder = -10;
-        if (bossData.deadSprite != null) spriteRenderer.sprite = bossData.deadSprite;
-
-        // ★ runtimeStats 기준 보상 지급!
-        dungeonManager.AddCoinAndClickByEnemy(runtimeStats.clickDrop, false);
-        dungeonManager.AddCoinAndClickByEnemy(runtimeStats.coinDrop, true);
-        dungeonManager.AddEnemyDieCount();
-        if (RelicManager.Instance != null)
-            RelicManager.Instance.TryDropRandomRelic(bossData.enemyGrade != EnemyGrade.Common);
-
-        enemyManager.OnEnemyDead(this, true);
+        base.Die();
     }
 }
+
