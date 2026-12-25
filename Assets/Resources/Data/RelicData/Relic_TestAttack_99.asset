@@ -10,12 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e39d2893b3676904f8c08136ef8dee7b, type: 3}
-  m_Name: Relic_TestAttack
+  m_Name: Relic_TestAttack_99
   m_EditorClassIdentifier: Assembly-CSharp::RelicDataSo
-  relicId: 0
-  relicName: "\uC6A9\uC0AC\uC758 \uAC80"
-  description: "\uACF5\uACA9\uB825\uC774 50% \uC99D\uAC00\uD569\uB2C8\uB2E4."
+  relicId: 99
+  relicName: "\uC804\uC11C\uB7EC\uC758 \uAC80"
+  description: "\uACF5\uACA9\uB825\uC774 50000% \uC99D\uAC00\uD569\uB2C8\uB2E4."
   icon: {fileID: 0}
-  isBossExclusive: 0
+  isBossExclusive: 1
+  altarSlotIndex: 0
   effectType: 0
-  effectValue: 50
+  effectValue: 500000

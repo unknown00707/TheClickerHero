@@ -6,6 +6,7 @@ public enum TooltipDataType
     UpragedManager,      
     DungeonManager,     
     PlayerStatsManager,    
+    RelicManager,
 }
 
 public class ButtonHoverDetector : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e39d2893b3676904f8c08136ef8dee7b, type: 3}
+  m_Name: Relic_TestAttack_01
+  m_EditorClassIdentifier: Assembly-CSharp::RelicDataSo
+  relicId: 0
+  relicName: "\uC6A9\uC0AC\uC758 \uAC80"
+  description: "\uACF5\uACA9\uB825\uC774 50% \uC99D\uAC00\uD569\uB2C8\uB2E4."
+  icon: {fileID: 5346853782469012052, guid: 9b252c2b5703aa54881aca95d086a412, type: 3}
+  isBossExclusive: 0
+  altarSlotIndex: -1
+  effectType: 0
+  effectValue: 50

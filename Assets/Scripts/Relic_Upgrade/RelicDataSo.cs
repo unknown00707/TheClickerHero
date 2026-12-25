@@ -40,4 +40,10 @@ public class RelicDataSo : ScriptableObject
     [Header("유물 효과")]
     public RelicEffectType effectType;
     public float effectValue;        // 직관적인 퍼센트 숫자 그대로 입력 (예: 50%면 50)
+
+    private void OnValidate()
+    {
+        if (!isBossExclusive)
+            altarSlotIndex = -1;
+    }
 }

@@ -17,6 +17,7 @@ public class RelicManager : MonoBehaviour
     [Header("Managers")]
     public PlayerStatsManager playerStatsManager;
     public EnemyManager enemyManager;
+    public RelicUIManager relicUIManager;
 
     [Header("Middle Boss Drop Multiplier")]
     [SerializeField] private float bonusDropMultiplier;
@@ -47,6 +48,9 @@ public class RelicManager : MonoBehaviour
         // PlayerStatsManager의 Awake()가 끝난 뒤 Start()에서 로드 및 스탯 적용!
         LoadRelicData();
         ApplyAllRelicEffects();
+
+        if (relicUIManager != null)
+            relicUIManager.InitAllRelicUI();
     }
 
     private void InitRelicDictionary()
@@ -61,13 +65,25 @@ public class RelicManager : MonoBehaviour
             }
         }
     }
+    public string[] ToTooltipByGetID(string idStr)
+    {
+        if (!int.TryParse(idStr, out int relicId) || !relicDict.TryGetValue(relicId, out RelicDataSo relic))
+            return new string[] { "???", "유물 정보를 찾을 수 없습니다." };
 
+        if (!HasRelic(relicId))
+        {
+            string hint = relic.isBossExclusive ? "최종 보스 처치 시 획득" : "던전 몬스터 처치 시 확률 획득";
+            return new string[] { "???", $"아직 획득하지 않은 유물입니다.\n({hint})" };
+        }
+
+        return new string[] { relic.relicName, relic.description };
+    }
     // ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 유물 획득 & 드롭 판정 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ //
 
-    // 1. 이미 해당 유물을 가지고 있는지 확인
+    // 이미 해당 유물을 가지고 있는지 확인
     public bool HasRelic(int relicId) => ownedRelicIdSet.Contains(relicId);
 
-    // 2. 특정 유물 확정 획득 (최종 보스 초회 클리어 전용 유물 등에 사용)
+    // 특정 유물 확정 획득 (최종 보스 초회 클리어 전용 유물 등에 사용)
     public bool UnlockRelicById(int relicId)
     {
         if (relicId < 0 || !relicDict.TryGetValue(relicId, out RelicDataSo targetRelic))
@@ -86,7 +102,7 @@ public class RelicManager : MonoBehaviour
         return true;
     }
 
-    // 3. 잡몹 / 중간 보스 사망 시 확률적 랜덤 유물 드롭 시도
+    // 잡몹 / 중간 보스 사망 시 확률적 랜덤 유물 드롭 시도
     public bool TryDropRandomRelic(bool isBoss)
     {
         // 플레이어의 희귀 드롭 확률 가져오기 (예: 0.01 = 1%)
@@ -195,7 +211,6 @@ public class RelicManager : MonoBehaviour
         // 4. 플레이어 스탯 UI 갱신
         playerStatsManager.UpDatePlayerStatsText();
     }
-
     // ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Save & Load ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ //
 
     public void SaveRelicData()

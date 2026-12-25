@@ -38,6 +38,11 @@ public class LocalizedText : MonoBehaviour
 
         if (LanguageManager.Instance != null && textMesh != null)
         {
+            if(textID == null)
+            {
+                TestLogger.LogError($"{ColorPalette.Red}[TEXT-ID 오류]{ColorPalette.End} 위치 : {gameObject.name} - {transform.parent.name}");
+                return;
+            }
             textMesh.text = LanguageManager.Instance.GetText(textID);
         }
     }
