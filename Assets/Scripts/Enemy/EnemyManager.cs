@@ -30,6 +30,7 @@ public class EnemyManager : MonoBehaviour
     private readonly Dictionary<int, List<EnemyDataSo>> enemyPoolDict = new();
     private readonly Stack<EnemyComme> emptyEnemyInstancePool = new(); // 잡몹 전용 풀
     private readonly List<EnemyBase> activeEnemies = new(); // ★ 잡몹 + 보스 통합 관리 리스트
+    private readonly Dictionary<int, float> dungeonWeakenDict = new();
 
     [Header("AutoManager 관련")]
     public AutoManager autoManager;
@@ -160,9 +161,20 @@ public class EnemyManager : MonoBehaviour
     // ★ mainStage(0, 1, 2...)를 받아 기하급수 배율을 반환하는 공식
     public float GetDifficultyMultiplier(int mainStage)
     {
-        return Mathf.Pow(mainStageGrowthRate, Mathf.Max(0, mainStage));
+        float baseMult = Mathf.Pow(mainStageGrowthRate, Mathf.Max(0, mainStage));
+        float dungeonMod = dungeonWeakenDict.TryGetValue(mainStage, out float mult) ? mult : 1.0f;
+
+        TestLogger.Log($"{ColorPalette.Cyan}[던전 난이도 배율]{ColorPalette.End} MainStage {mainStage} | 기본: {baseMult:F2}배 × 약화보정: {dungeonMod:F2} = 최종: {baseMult * dungeonMod:F2}배");
+    
+        return baseMult * dungeonMod;
+    }
+    public void SetDungeonWeaken(int mainStage, float weakenAmount)
+    {
+        // 최대 90%까지만 약화되도록 안전장치 (최소 0.1배)
+        dungeonWeakenDict[mainStage] = Mathf.Max(0.1f, 1.0f - weakenAmount);
     }
 
+    public void ClearDungeonWeaken() => dungeonWeakenDict.Clear();
     // ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 통합 사망 및 클리어 처리 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ //
     // ★ 잡몹, 중간 보스, 최종 보스 사망을 모두 처리하는 단일 통합 함수
     public void OnEnemyDead(EnemyBase enemy, bool isDead = true)

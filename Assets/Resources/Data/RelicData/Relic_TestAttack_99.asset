@@ -16,7 +16,9 @@ MonoBehaviour:
   relicName: "\uC804\uC11C\uB7EC\uC758 \uAC80"
   description: "\uACF5\uACA9\uB825\uC774 50000% \uC99D\uAC00\uD569\uB2C8\uB2E4."
   icon: {fileID: 0}
-  isBossExclusive: 1
-  altarSlotIndex: 0
+  isBossExclusive: 0
+  altarSlotIndex: -1
+  isReincarnationShopItem: 1
+  reincarnationCost: 10
   effectType: 0
   effectValue: 500000

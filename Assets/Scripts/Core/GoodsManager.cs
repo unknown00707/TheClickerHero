@@ -29,10 +29,13 @@ public class GoodsManager : MonoBehaviour
 
     public int GOODS => goodsData.GoodsCount;
     public int REINCARNATION_GOODS => goodsData.ReincarnationGoods;
-
-    void Start()
+    void Awake()
     {
         LoadGoods();
+        
+    }
+    void Start()
+    {
         GoodTXTUpdate();
     }
 //--------------ADD------------------//

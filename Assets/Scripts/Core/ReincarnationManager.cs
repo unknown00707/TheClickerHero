@@ -14,6 +14,7 @@ public class ReincarnationManager : MonoBehaviour
     public WeaponManager weaponManager;
     public ScreenEffectManager screenEffectManager;
     public ClickBTN clickBTN;
+    public ReincarnationShopManager shopManager;
 
     [Header("환생 요구 재화 & 보상 밸런스")]
     [Tooltip("첫 환생에 필요한 최소 클릭(재화) 수")]
@@ -121,7 +122,8 @@ public class ReincarnationManager : MonoBehaviour
         // 5. 전체 저장 & UI 갱신
         GameManger.instance.SaveGame();
         RefreshReincarnationUI();
-
+        shopManager.RefreshShopUI();
+        
         TestLogger.Log($"{ColorPalette.Legend}=== 환생 완료! ({playerStatsManager.playerStats.reincarnationCount}회차 / 영혼석 +{earnedSpecialGoods}) ==={ColorPalette.End}");
     }
     private void OnEnable()

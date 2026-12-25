@@ -5,7 +5,7 @@ BTN_SETTING,설정,Setting
 BTN_EXIT,종료,Exit
 DESC_END_UPGRADE,업그레이드가 끝났습니다!,Upgrade is finished!
 DESC_END_UPGRADE_TITLE,끝!,End!
-DESC_COST,비용 : ,Cost : ,
+DESC_COST,비용 : ,Cost : 
 DESC_FIRST,시작을 축하합니다!,Congratulations on the start!
 DESC_FIRST_TITLE,최초!,Welcome!
 DESC_ATK_01,공격력을 {UpValue} 증가시킵니다.,Up {UpValue} your Attack Stats
@@ -21,7 +21,7 @@ TXT_STATS_WINDOW,능력치,Stats
 TXT_UPGRADE_WINDOW,업그래이드,Upgrade
 TXT_RELIC_WINDOW,유물,Relic
 TXT_DUNGEON_WINDOW,던전,Dungeon
-TXT_REINC_WINDOW,환생,Recination
+TXT_REINC_WINDOW,환생,Reincarnation
 TXT_WEAPON_WINDOW,무기,Weapon
 TXT_SKIN_WINDOW,스킨,Skin
 TXT_ATK,공격력 :,Attack :
@@ -69,3 +69,7 @@ AUTO_UPGRADE_LOCKED,전 단계 업그레이드 필요,Previous Upgrade Required
 REINC_REQ_GOODS,필요 재화: {Current} / {Required},Required Goods: {Current} / {Required}
 REINC_REWARD_DESC,환생 시 획득: 영혼석 +{Goods}개 / 영구 보너스 +{Bonus}%,Reincarnation Reward: Soul Stones +{Goods} / Permanent Bonus +{Bonus}%
 REINC_NOT_ENOUGH,재화가 부족합니다,Not enough goods
+RELIC_HINT_SHOP,환생 상점에서 영혼석으로 구매,Purchase with Soul Stones in Reincarnation Shop
+REINC_SHOP_OWNED,보유 중,Owned
+REINC_SHOP_COST,{Cost} 영혼석,{Cost} Soul Stones
+REINC_SHOP_SOUL_COUNT,보유 영혼석: {Count},Soul Stones: {Count}

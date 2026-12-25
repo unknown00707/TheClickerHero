@@ -18,6 +18,8 @@ public class RelicManager : MonoBehaviour
     public PlayerStatsManager playerStatsManager;
     public EnemyManager enemyManager;
     public RelicUIManager relicUIManager;
+    public GoodsManager goodsManager;
+    public ReincarnationShopManager reincarnationShopManager;
 
     [Header("Middle Boss Drop Multiplier")]
     [SerializeField] private float bonusDropMultiplier;
@@ -35,6 +37,7 @@ public class RelicManager : MonoBehaviour
     private readonly string RELIC_HINT_BOSS = "RELIC_HINT_BOSS";
     private readonly string RELIC_HINT_NORMAL = "RELIC_HINT_NORMAL";
     private readonly string RELIC_LOCKED_DESC = "RELIC_LOCKED_DESC";
+    private readonly string RELIC_HINT_SHOP = "RELIC_HINT_SHOP";
 
     // 유물을 새로 획득했을 때 UI 팝업 등을 띄우기 위한 이벤트 (필요 시 구독해서 사용)
     public event Action<RelicDataSo> OnRelicUnlocked;
@@ -54,8 +57,11 @@ public class RelicManager : MonoBehaviour
         LoadRelicData();
         ApplyAllRelicEffects();
 
-        if (relicUIManager != null)
+        if (relicUIManager != null && reincarnationShopManager != null)
+        {
             relicUIManager.InitAllRelicUI();
+            reincarnationShopManager.BuildShopUI();
+        }
     }
 
     private void InitRelicDictionary()
@@ -81,16 +87,24 @@ public class RelicManager : MonoBehaviour
             };
         }
 
-        if (!HasRelic(relicId))
+        // 아직 획득하지 않았을 때만 3가지 획득처 힌트 분기!
+        if (!HasRelic(relicId) && !relic.isReincarnationShopItem)
         {
-            string hintKey = relic.isBossExclusive ? RELIC_HINT_BOSS : RELIC_HINT_NORMAL;
+            string hintKey;
+            if (relic.isReincarnationShopItem)
+                hintKey = RELIC_HINT_SHOP;
+            else if (relic.isBossExclusive)
+                hintKey = RELIC_HINT_BOSS;
+            else
+                hintKey = RELIC_HINT_NORMAL;
+
             string hintText = LanguageManager.Instance.GetText(hintKey);
             string desc = LanguageManager.Instance.GetText(RELIC_LOCKED_DESC).ReplaceTags("Hint", hintText);
             
             return new string[] { LanguageManager.Instance.GetText(RELIC_UNKNOWN_TITLE), desc };
         }
 
-        // SO에 CSV 키를 적으면 번역되고, 일반 텍스트를 적어두면 [텍스트] 대신 그대로 출력되도록 안전 처리
+        // 획득 완료 시 실제 이름 & 설명 출력
         string title = LanguageManager.Instance.GetText(relic.relicName);
         if (title == $"[{relic.relicName}]") title = relic.relicName;
 
@@ -136,7 +150,9 @@ public class RelicManager : MonoBehaviour
 
         // 아직 보유하지 않았고, 보스 전용(!isBossExclusive)이 아닌 유물 후보군 필터링
         List<RelicDataSo> candidates = allRelics
-            .Where(r => r != null && !r.isBossExclusive && !ownedRelicIdSet.Contains(r.relicId))
+            .Where(r => r != null && !r.isBossExclusive 
+            && !r.isReincarnationShopItem 
+            && !ownedRelicIdSet.Contains(r.relicId))
             .ToList();
 
         // 모든 일반 유물을 이미 다 모았다면 드롭 패스
@@ -145,6 +161,19 @@ public class RelicManager : MonoBehaviour
 
         RelicDataSo picked = candidates[UnityEngine.Random.Range(0, candidates.Count)];
         return UnlockRelicById(picked.relicId);
+    }
+    public bool PurchaseReincarnationRelic(int relicId)
+    {
+        if (!relicDict.TryGetValue(relicId, out RelicDataSo relic)) return false;
+        if (!relic.isReincarnationShopItem || HasRelic(relicId)) return false;
+
+        if (goodsManager != null && goodsManager.SpendReincarnationGoods(relic.reincarnationCost))
+        {
+            return UnlockRelicById(relicId); // 해금 + 스탯 즉시 재계산 + 영구 세이브 + 이벤트 발송까지 자동 처리!
+        }
+
+        TestLogger.LogWarning($"[RelicManager] 영혼석 부족! 필요: {relic.reincarnationCost}");
+        return false;
     }
 
     // ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 유물 효과 일괄 적용 (핵심!) ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ //
@@ -155,6 +184,7 @@ public class RelicManager : MonoBehaviour
         if (playerStatsManager == null || playerStatsManager.playerStats == null) return;
 
         var pStats = playerStatsManager.playerStats;
+        Dictionary<int, float> dungeonWeakenTotals = new();
 
         // 1. 기존 유물 보너스 전부 0으로 리셋 (중복 누적 방지)
         pStats.ClearAllRelicBonuses();
@@ -218,6 +248,13 @@ public class RelicManager : MonoBehaviour
                 case RelicEffectType.EnemyRewardPercent:
                     rewardBonusTotal += val / 100f;
                     break;
+                case RelicEffectType.DungeonWeaken:
+                    if (relic.targetDungeonMainStage >= 0)
+                    {
+                        dungeonWeakenTotals.TryAdd(relic.targetDungeonMainStage, 0f);
+                        dungeonWeakenTotals[relic.targetDungeonMainStage] += val / 100f;
+                    }
+                    break;
             }
         }
 
@@ -227,6 +264,10 @@ public class RelicManager : MonoBehaviour
             enemyManager.commonEnemyMultiplier = Mathf.Max(0.1f, 1.0f - commonWeakenTotal);
             enemyManager.bossEnemyMultiplier = Mathf.Max(0.1f, 1.0f - bossWeakenTotal);
             enemyManager.enemyRewardMultiplier = 1.0f + rewardBonusTotal;
+
+            enemyManager.ClearDungeonWeaken();
+            foreach (var kvp in dungeonWeakenTotals)
+                enemyManager.SetDungeonWeaken(kvp.Key, kvp.Value);
         }
 
         // 4. 플레이어 스탯 UI 갱신

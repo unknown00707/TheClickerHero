@@ -62,7 +62,7 @@ public class RelicUIManager : MonoBehaviour
         spawnedCodexSlots.Clear();
 
         var normalRelics = relicManager.allRelics
-            .Where(r => r != null && !r.isBossExclusive)
+            .Where(r => r != null && !r.isBossExclusive && !r.isReincarnationShopItem) 
             .OrderBy(r => r.relicId);
 
         foreach (var relic in normalRelics)
