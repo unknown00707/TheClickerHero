@@ -82,10 +82,10 @@ public class MiddleBoss : EnemyBase
 
     public override void Die()
     {
-        if (isDead) return;
         StopAllCoroutines();
         foreach (var skill in bossSkills)
-            skill?.StopAllCoroutines();
+            if (skill != null)
+                skill.StopAllCoroutines();
 
         base.Die();
     }

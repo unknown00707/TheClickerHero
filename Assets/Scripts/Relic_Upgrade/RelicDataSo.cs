@@ -34,6 +34,8 @@ public class RelicDataSo : ScriptableObject
     [Header("획득 조건")]
     [Tooltip("체크하면 일반 드롭 풀에서 제외되며, 최종 보스 초회 클리어 등 특수 조건으로만 획득합니다.")]
     public bool isBossExclusive = false;
+    [Tooltip("보스 전용 유물일 경우 전시될 제단 번호 (0 ~ 9, 일반 유물은 -1)")]
+    public int altarSlotIndex = -1;
 
     [Header("유물 효과")]
     public RelicEffectType effectType;

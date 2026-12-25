@@ -1341,6 +1341,7 @@ Transform:
   - {fileID: 145284796}
   - {fileID: 1316846439}
   - {fileID: 1623270279}
+  - {fileID: 147691540}
   m_Father: {fileID: 1623630502}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &32937002
@@ -11884,6 +11885,53 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 145832785}
   m_CullTransparentMesh: 1
+--- !u!1 &147691539
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 147691540}
+  - component: {fileID: 147691541}
+  m_Layer: 0
+  m_Name: ScreenEffectManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &147691540
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 147691539}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 30632816}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &147691541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 147691539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07349248b32fa2247bc60d43d990f212, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScreenEffectManager
+  overlayImage: {fileID: 1008055021}
+  defaultFadeTime: 0.3
+  cameraManager: {fileID: 1623270280}
 --- !u!1 &152799550
 GameObject:
   m_ObjectHideFlags: 0
@@ -12091,11 +12139,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonStageLoder
   cameraManager: {fileID: 1623270280}
+  screenEffectManager: {fileID: 147691541}
   stagesByMain:
   - gridStages:
     - {fileID: 2142011217}
     - {fileID: 32937006}
-  fadeImage: {fileID: 1008055021}
   fadeTime: 0.3
 --- !u!1 &167853314
 GameObject:
@@ -15006,6 +15054,7 @@ RectTransform:
   m_Children:
   - {fileID: 15195171}
   - {fileID: 2063062598}
+  - {fileID: 1008055020}
   - {fileID: 1723751609}
   - {fileID: 1089988878}
   m_Father: {fileID: 0}
@@ -16717,6 +16766,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RelicManager
   playerStatsManager: {fileID: 1866507182}
   enemyManager: {fileID: 598883086}
+  bonusDropMultiplier: 3
   allRelics:
   - {fileID: 11400000, guid: 576f461a171b154418fcf2042e545fce, type: 2}
 --- !u!1 &493237605
@@ -17724,6 +17774,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
   dungeonManager: {fileID: 157230179}
+  screenEffectManager: {fileID: 147691541}
   emptyEnemyPrefab: {fileID: 3181922414714076711, guid: 3eaf3bef85fefb240a131b7190a8fde5, type: 3}
   playerTransform: {fileID: 1610518119}
   playerHealth: {fileID: 40167127}
@@ -17731,7 +17782,6 @@ MonoBehaviour:
   enemyDataList:
   - {fileID: 11400000, guid: 1a076630a1d71db48a6e00c75af57c03, type: 2}
   - {fileID: 11400000, guid: 36125c82b88696d4ea4d5d92893b18fb, type: 2}
-  - {fileID: 11400000, guid: b4eff7fbc32c47248b30865afa32077e, type: 2}
   mainStageGrowthRate: 2.5
   commonEnemyMultiplier: 1
   bossEnemyMultiplier: 1
@@ -43374,12 +43424,12 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1008055019}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2063062598}
+  m_Father: {fileID: 368779182}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -51084,6 +51134,8 @@ MonoBehaviour:
   dungeonStageLoder: {fileID: 157230180}
   mainSenceUIManager: {fileID: 145284797}
   autoManager: {fileID: 1511410121}
+  screenEffectManager: {fileID: 147691541}
+  cameraManager: {fileID: 1623270280}
   tapObjects:
   - {fileID: 1098648791}
   - {fileID: 673115075}
@@ -56433,7 +56485,6 @@ RectTransform:
   - {fileID: 473301473}
   - {fileID: 113379365}
   - {fileID: 98540070}
-  - {fileID: 1008055020}
   m_Father: {fileID: 368779182}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -57760,6 +57811,9 @@ MonoBehaviour:
   animator: {fileID: 4210919165332441498}
   groundCol2D: {fileID: 7267437000867995871}
   hitboxCollider: {fileID: 0}
+  auraSpawnTransform: {fileID: 0}
+  screenEffectManager: {fileID: 0}
+  baseData: {fileID: 0}
   runtimeStats:
     maxHp: 0
     attackPower: 0
@@ -57771,8 +57825,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   deadTime: 3
-  auraSpwanTransform: {fileID: 4534676704627161536}
-  enemyData: {fileID: 11400000, guid: 36125c82b88696d4ea4d5d92893b18fb, type: 2}
 --- !u!1 &5788596331224472270
 GameObject:
   m_ObjectHideFlags: 0

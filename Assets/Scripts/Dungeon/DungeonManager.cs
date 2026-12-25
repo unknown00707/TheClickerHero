@@ -75,30 +75,27 @@ public class DungeonManager : MonoBehaviour
         SetRewardUI(false); // 처음에는 던전 클리어 UI를 비활성화 상태로 시작
     }
     // ----- 던전 실행 및 로직 ---- //
-    public void LoadDungeon(int mainStageID)
+    public void LoadDungeon(int mainStageID, bool useFade = true)
     {
-        // 던전 순회 
-        int startDungeonIndex = START_SUB_FLOOR; // 각 스테이지의 첫 번째 던전만 로드
+        int startDungeonIndex = START_SUB_FLOOR;
         DungeonUIInit();
-        LoadDungeonLogic(mainStageID, startDungeonIndex);
+        LoadDungeonLogic(mainStageID, startDungeonIndex, useFade);
     }
     public void NextStageDungeonLoad()
     {
         int nextSubStageID = currentDungeonSubFloor + 1;
-        if(dungeonDataList[currentDungeonMainFloor].ContainsKey(nextSubStageID))
+        if (dungeonDataList[currentDungeonMainFloor].ContainsKey(nextSubStageID))
         {
-            // 계산 후 로드
-            LoadDungeonLogic(currentDungeonMainFloor, nextSubStageID);
+            LoadDungeonLogic(currentDungeonMainFloor, nextSubStageID, true); // 다음 층 이동은 페이드 O
         }
         else
         {
-            Debug.Log($"모든 던전을 클리어했습니다! 현재 메인 스테이지: {currentDungeonMainFloor}");
             AddDungeonClearAward();
             dungeonDataToJson.isCleared[currentDungeonMainFloor] = true;
             SetRewardUI(true, true);
         }
     }
-    private void LoadDungeonLogic(int mainID, int subID)
+    private void LoadDungeonLogic(int mainID, int subID, bool useFade = true)
     {
         if (subID != START_SUB_FLOOR)
             AddDungeonClearAward();
@@ -109,19 +106,24 @@ public class DungeonManager : MonoBehaviour
         {
             string stageID = mainID + "-" + subID;
 
-            // 화면이 완전히 어두워진(Fade Out 완료) 순간에만 실행되도록 람다식으로 전달!
-            dungeonStageLoder.ChangeStageWithFade(mainID, stageID, (MapType)selectedDungeonData.type, () =>
+            Action setupStage = () =>
             {
                 playerTransform.position = Vector3.zero;
                 enemyManager.SpawnEnemy(selectedDungeonData.stageLevel, selectedDungeonData.enemyCount, mainID);
-            });
+            };
+
+            if (useFade)
+            {
+                dungeonStageLoder.ChangeStageWithFade(mainID, stageID, (MapType)selectedDungeonData.type, setupStage);
+            }
+            else
+            {
+                setupStage();
+                dungeonStageLoder.OpenStageByIDTypeSetCamera(mainID, stageID, (MapType)selectedDungeonData.type);
+            }
 
             currentDungeonMainFloor = mainID;
             currentDungeonSubFloor = subID;
-        }
-        else
-        {
-            Debug.LogError($"던전 로드 실패! mainStageID {mainID}, subStageID {subID}에 해당하는 던전을 찾을 수 없습니다.");
         }
     }
     // ---- 던전 UI 관련 ---- //

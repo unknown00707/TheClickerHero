@@ -51,7 +51,7 @@ public class DungeonStageLoder : MonoBehaviour
         }
     }
 
-    private void OpenStageByIDTypeSetCamera(int mainStage, string id, MapType type)
+    public void OpenStageByIDTypeSetCamera(int mainStage, string id, MapType type)
     {
         CloseCurrentStage();
 

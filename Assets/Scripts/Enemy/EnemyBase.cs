@@ -134,7 +134,6 @@ public abstract class EnemyBase : Entity
     // 4. 공통 사망 처리
     public override void Die()
     {
-        if (isDead) return;
         isDead = true;
 
         FreezePos();

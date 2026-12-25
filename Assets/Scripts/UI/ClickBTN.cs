@@ -103,17 +103,24 @@ public class ClickBTN : MonoBehaviour
     }
 
     public void SelectDungeon()
+{
+    if (currentDungeonID == dungeonDataSos[currentDungeonID].dungeonMainStageID)
     {
-        // 선택된 던전의 메인 스테이지 ID를 가져와서 던전 매니저에 전달
-        if (currentDungeonID == dungeonDataSos[currentDungeonID].dungeonMainStageID) // 동일한게 정상이지만 확인 용
+        Action enterDungeonAction = () =>
         {
-            mainSenceUIManager.OpenMainUI(false); // 메인 UI 닫기
-            autoManager.AutoBackgroundUIOpen(false); // auto background UI 닫기
-            playerHealth.PlayerHealthInit(); // 플레이어 체력 초기화
-            playerHealth.ChangePlayerActiveState(playerHealth.isDead); // 플레이어 오브젝트 활성화
-            dungeonManager.LoadDungeon(currentDungeonID);
-        }
+            mainSenceUIManager.OpenMainUI(false); // 화면이 가장 어두울 때 메인 UI 끄기
+            autoManager.AutoBackgroundUIOpen(false); // 자동 사냥 배경 끄기
+            playerHealth.PlayerHealthInit();
+            playerHealth.ChangePlayerActiveState(playerHealth.isDead);
+            dungeonManager.LoadDungeon(currentDungeonID, false);
+        };
+
+        if (screenEffectManager != null)
+            screenEffectManager.PlayTransitionFade(enterDungeonAction);
+        else
+            enterDungeonAction();
     }
+}
 // --------------------- Auto 관련 로직 ---------------------//
     public void MoveAutoOnlineUpgrade(int moveDir)
     {
